@@ -1,6 +1,3 @@
-import os
-
-import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.config import Settings
@@ -59,9 +56,5 @@ def test_database_url_uses_psycopg_driver():
     assert s.database_url == "postgresql+psycopg://u:p@h/db"
 
 
-@pytest.mark.integration
-@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="TEST_DATABASE_URL not set")
-async def test_health_against_real_db():
-    async with _client() as c:
-        r = await c.get("/health")
-    assert r.json() == {"status": "ok", "db": True}
+async def test_health_against_real_db(client):
+    assert (await client.get("/health")).json() == {"status": "ok", "db": True}

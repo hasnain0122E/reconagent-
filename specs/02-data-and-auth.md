@@ -18,7 +18,7 @@ All tables exist in Neon via Alembic, users can log in with a role, routes are p
 | po_lines | id, po_id, line_no, sku, description, qty_ordered NUMERIC, unit_price NUMERIC(14,2), qty_invoiced NUMERIC default 0 |
 | goods_receipts | id, po_id, grn_number, received_date |
 | grn_lines | id, grn_id, po_line_id, qty_received NUMERIC |
-| invoices | id, vendor_id (nullable), invoice_number, invoice_date, due_date, po_number, currency, subtotal, tax, total, status, source (upload/email), uploaded_by, last_edited_by, accepted_by, accept_reason, is_urgent, field_confidence JSONB, created_at, updated_at |
+| invoices | id, vendor_id (nullable), invoice_number, invoice_date, due_date, po_number, currency, subtotal, tax, total, status, source (upload/email), uploaded_by, last_edited_by, accepted_by, accept_reason, is_urgent, field_confidence JSONB, duplicate_of (nullable), created_at, updated_at |
 | invoice_files | id, invoice_id, filename, content_type, size_bytes, sha256 (unique), data BYTEA, page_count |
 | invoice_lines | id, invoice_id, line_no, description, qty, unit_price, line_total, matched_po_line_id, confidence JSONB |
 | match_results | id, invoice_id, passed bool, reason_codes TEXT[], details JSONB, created_at |
@@ -32,21 +32,23 @@ All tables exist in Neon via Alembic, users can log in with a role, routes are p
 | settings | key (PK), value JSONB, updated_by, updated_at — holds tolerances, limits, budgets |
 
 ### Database rules
-- Unique `(vendor_id, invoice_number)` where vendor_id is not null (R-12).
+- Unique `(vendor_id, invoice_number)` where vendor_id is not null and duplicate_of is null (R-12). A detected duplicate is saved with `duplicate_of` set, so people can see it.
 - Unique `invoice_files.sha256` (R-02).
-- CHECK constraint on `invoices.status` with all 11 statuses.
-- Migration that creates role `reconagent_ro` with SELECT only (password from env) — used later by report tools (G-13). If Neon role creation via SQL is not allowed on the plan, document creating it in the Neon console instead.
-- App code never issues UPDATE/DELETE on `audit_log` (enforced by a repository function that only inserts; add a test).
+- CHECK constraint on `invoices.status` with all 12 statuses from `00-product.md`.
+- Migration that creates role `reconagent_ro` with SELECT only (password from env `REPORTS_DB_PASSWORD`) — used later by report tools (G-13). Access is granted per table; `users.password_hash` and `invoice_files` are never readable. If Neon role creation via SQL is not allowed on the plan, document creating it in the Neon console instead.
+- App code never issues UPDATE/DELETE on `audit_log` (enforced by a repository function that only inserts, and by a trigger that rejects UPDATE, DELETE and TRUNCATE; add tests).
 
 ### Auth
 - `POST /auth/login` (email, password) → `{access_token, user: {id, name, role}}`; JWT HS256 with `sub`, `role`, `exp`.
 - `GET /auth/me`.
 - Dependency `current_user` and `require_roles(*roles)`.
 - Passwords hashed with Argon2 (pwdlib).
+- The role is read from the database on every request, so a disabled user or changed role applies at once.
 
 ### Settings service
 - `services/settings.py` with typed getters and defaults: price_tolerance_pct=0.02, price_tolerance_abs=5, total_tolerance_pct=0.01, total_tolerance_abs=25, po_required_over=500, approver_limit=5000, dual_approval_over=20000, near_dup_days=7, bank_date_window_days=5, unpaid_alert_days=10, monthly_ai_budget_usd=20.
-- `GET /settings`, `PUT /settings` (admin only).
+- `GET /settings` (any logged-in user), `PUT /settings` (admin only).
+- `users.approval_limit` wins over `approver_limit` when it is set. Managers have no limit. `MONTHLY_AI_BUDGET_USD` is only the default for `monthly_ai_budget_usd`.
 
 ### Audit service
 - `services/audit.py::log(session, actor_type, actor_id, entity, entity_id, action, before=None, after=None)`.
@@ -59,18 +61,18 @@ All tables exist in Neon via Alembic, users can log in with a role, routes are p
 
 ## Acceptance criteria
 
-- [ ] `uv run alembic upgrade head` on an empty Neon branch creates all tables; `alembic downgrade base` works.
-- [ ] `uv run python -m scripts.seed` twice gives the same row counts (idempotent).
-- [ ] Login works for all 4 users; wrong password → 401.
-- [ ] Clerk calling `PUT /settings` → 403; admin → 200 and an audit row is written.
-- [ ] Tests: auth (login ok/bad, expired token), role guard, settings defaults, audit insert-only.
+- [x] `uv run alembic upgrade head` on an empty Neon branch creates all tables; `alembic downgrade base` works.
+- [x] `uv run python -m scripts.seed` twice gives the same row counts (idempotent).
+- [x] Login works for all 4 users; wrong password → 401.
+- [x] Clerk calling `PUT /settings` → 403; admin → 200 and an audit row is written.
+- [x] Tests: auth (login ok/bad, expired token), role guard, settings defaults, audit insert-only.
 
 ## Tasks
 
-- [ ] Models + Alembic env.py using `DATABASE_URL_DIRECT`
-- [ ] Initial migration + constraints + read-only role
-- [ ] Auth module + routes + tests
-- [ ] Settings service + routes + tests
-- [ ] Audit service + test
-- [ ] Seed CSV generator + seed script
-- [ ] `GET /vendors`, `GET /purchase-orders/{po_number}` (read-only, any logged-in user) for checking data
+- [x] Models + Alembic env.py using `DATABASE_URL_DIRECT`
+- [x] Initial migration + constraints + read-only role
+- [x] Auth module + routes + tests
+- [x] Settings service + routes + tests
+- [x] Audit service + test
+- [x] Seed CSV generator + seed script
+- [x] `GET /vendors`, `GET /purchase-orders/{po_number}` (read-only, any logged-in user) for checking data

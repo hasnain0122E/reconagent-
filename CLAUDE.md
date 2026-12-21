@@ -63,7 +63,7 @@ uv sync
 uv run uvicorn app.main:app --reload          # http://localhost:8000/docs
 uv run alembic upgrade head
 uv run python -m scripts.seed
-uv run pytest                                 # all tests
+uv run pytest -n 4                            # all tests, in parallel (each worker has its own database)
 uv run pytest tests/unit -k r15               # one rule
 uv run ruff check . --fix
 

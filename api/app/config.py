@@ -1,5 +1,6 @@
 """Application settings (G-21: secrets only from env vars / api/.env)."""
 
+from decimal import Decimal
 from functools import lru_cache
 
 from pydantic import field_validator
@@ -12,6 +13,8 @@ class Settings(BaseSettings):
     database_url: str = ""
     database_url_direct: str = ""
     test_database_url: str = ""
+    # Password for the SELECT-only role reconagent_ro (G-13), used by migration 0003.
+    reports_db_password: str = ""
 
     jwt_secret: str = ""
     jwt_expire_minutes: int = 480
@@ -25,7 +28,8 @@ class Settings(BaseSettings):
     langsmith_api_key: str = ""
     langsmith_tracing: bool = False
 
-    monthly_ai_budget_usd: float = 20
+    # Default only: the `settings` table overrides it (services/settings.py).
+    monthly_ai_budget_usd: Decimal = Decimal("20")
 
     smtp_host: str = ""
     smtp_port: int = 2525

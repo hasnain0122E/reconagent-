@@ -1,0 +1,168 @@
+po_number,line_no,sku,description,qty_ordered,unit_price,qty_invoiced
+PO-1001,1,HLM-STD,Safety helmet,30,27.04,30
+PO-1002,1,GLV-NIT,Nitrile gloves box of 100,35,15.67,0
+PO-1002,2,BOX-L,Corrugated box large,30,5.97,0
+PO-1002,3,LBL-4X6,Shipping labels 4x6 roll,40,11.72,0
+PO-1003,1,WRAP-ST,Stretch wrap roll,45,9.02,0
+PO-1003,2,HLM-STD,Safety helmet,15,31.34,0
+PO-1004,1,TAPE-48,Packing tape 48mm,45,2.01,0
+PO-1005,1,SCN-BAR,Barcode scanner,30,239.98,0
+PO-1005,2,RCK-HD,Heavy duty shelving rack,30,371.82,0
+PO-1005,3,LBL-4X6,Shipping labels 4x6 roll,40,10.14,0
+PO-1005,4,LMP-LED,LED tube 1200mm,30,7.12,0
+PO-1006,1,SCN-BAR,Barcode scanner,40,135.15,0
+PO-1006,2,CHR-OFF,Office chair,30,236.20,0
+PO-1006,3,BOX-L,Corrugated box large,40,4.30,0
+PO-1006,4,BOX-S,Corrugated box small,30,2.91,0
+PO-1007,1,PAP-A4,A4 copy paper case,50,38.23,0
+PO-1007,2,PAL-EU,Euro pallet,45,17.77,0
+PO-1008,1,SCN-BAR,Barcode scanner,55,123.36,55
+PO-1008,2,RCK-HD,Heavy duty shelving rack,25,247.74,25
+PO-1008,3,PAL-EU,Euro pallet,30,25.12,30
+PO-1009,1,BOX-L,Corrugated box large,60,6.35,0
+PO-1009,2,GLV-NIT,Nitrile gloves box of 100,30,13.26,0
+PO-1009,3,CHR-OFF,Office chair,25,146.75,0
+PO-1009,4,DSK-160,Standing desk 160cm,30,405.54,0
+PO-1009,5,LBL-4X6,Shipping labels 4x6 roll,30,16.43,0
+PO-1009,6,PAP-A4,A4 copy paper case,20,37.90,0
+PO-1010,1,HLM-STD,Safety helmet,25,16.31,0
+PO-1010,2,CHR-OFF,Office chair,25,123.40,0
+PO-1010,3,GLV-NIT,Nitrile gloves box of 100,35,11.97,0
+PO-1010,4,PAP-A4,A4 copy paper case,15,34.70,0
+PO-1010,5,DSK-160,Standing desk 160cm,30,314.20,0
+PO-1011,1,SCN-BAR,Barcode scanner,25,137.98,0
+PO-1011,2,PAP-A4,A4 copy paper case,45,34.40,0
+PO-1011,3,LMP-LED,LED tube 1200mm,50,10.96,0
+PO-1011,4,PAL-EU,Euro pallet,45,25.89,0
+PO-1011,5,RCK-HD,Heavy duty shelving rack,10,366.88,0
+PO-1012,1,BOX-L,Corrugated box large,15,3.70,0
+PO-1012,2,SCN-BAR,Barcode scanner,10,146.12,0
+PO-1012,3,HLM-STD,Safety helmet,30,33.25,0
+PO-1012,4,CHR-OFF,Office chair,45,184.89,0
+PO-1012,5,LBL-4X6,Shipping labels 4x6 roll,30,10.07,0
+PO-1013,1,LMP-LED,LED tube 1200mm,60,14.46,0
+PO-1013,2,DRL-18V,Cordless drill 18V,35,100.25,0
+PO-1014,1,PAL-EU,Euro pallet,60,20.91,0
+PO-1014,2,WRAP-ST,Stretch wrap roll,30,15.31,0
+PO-1014,3,GLV-NIT,Nitrile gloves box of 100,55,15.10,0
+PO-1014,4,PAP-A4,A4 copy paper case,35,44.10,0
+PO-1014,5,SCN-BAR,Barcode scanner,10,183.65,0
+PO-1014,6,CHR-OFF,Office chair,15,100.68,0
+PO-1015,1,HLM-STD,Safety helmet,55,21.12,0
+PO-1015,2,WRAP-ST,Stretch wrap roll,10,10.69,0
+PO-1015,3,GLV-NIT,Nitrile gloves box of 100,30,15.73,0
+PO-1016,1,LMP-LED,LED tube 1200mm,10,10.89,0
+PO-1016,2,RCK-HD,Heavy duty shelving rack,10,373.57,0
+PO-1016,3,HLM-STD,Safety helmet,20,19.16,0
+PO-1016,4,CLN-FLR,Floor cleaner 5L,40,15.72,0
+PO-1016,5,TAPE-48,Packing tape 48mm,25,2.82,0
+PO-1017,1,PAP-A4,A4 copy paper case,30,32.65,0
+PO-1017,2,HLM-STD,Safety helmet,40,20.48,0
+PO-1017,3,LMP-LED,LED tube 1200mm,50,6.39,0
+PO-1017,4,DRL-18V,Cordless drill 18V,15,133.43,0
+PO-1018,1,DSK-160,Standing desk 160cm,25,304.22,0
+PO-1018,2,CHR-OFF,Office chair,15,160.24,0
+PO-1018,3,LBL-4X6,Shipping labels 4x6 roll,45,16.53,0
+PO-1019,1,BOX-S,Corrugated box small,25,1.65,0
+PO-1019,2,GLV-NIT,Nitrile gloves box of 100,55,14.72,0
+PO-1019,3,WRAP-ST,Stretch wrap roll,20,16.87,0
+PO-1019,4,CHR-OFF,Office chair,30,123.98,0
+PO-1020,1,LBL-4X6,Shipping labels 4x6 roll,20,10.40,20
+PO-1021,1,SCN-BAR,Barcode scanner,35,178.86,0
+PO-1021,2,LBL-4X6,Shipping labels 4x6 roll,40,11.53,0
+PO-1021,3,DRL-18V,Cordless drill 18V,25,96.08,0
+PO-1021,4,PAL-EU,Euro pallet,20,23.68,0
+PO-1022,1,TAPE-48,Packing tape 48mm,15,2.91,0
+PO-1022,2,DRL-18V,Cordless drill 18V,15,164.37,0
+PO-1022,3,PAL-EU,Euro pallet,15,19.06,0
+PO-1022,4,DSK-160,Standing desk 160cm,10,457.22,0
+PO-1022,5,WRAP-ST,Stretch wrap roll,55,16.97,0
+PO-1023,1,CLN-FLR,Floor cleaner 5L,45,13.23,0
+PO-1023,2,TAPE-48,Packing tape 48mm,55,4.58,0
+PO-1023,3,GLV-NIT,Nitrile gloves box of 100,15,15.81,0
+PO-1023,4,DSK-160,Standing desk 160cm,55,302.57,0
+PO-1024,1,RCK-HD,Heavy duty shelving rack,45,171.74,0
+PO-1024,2,WRAP-ST,Stretch wrap roll,25,17.06,0
+PO-1024,3,BOX-S,Corrugated box small,55,1.10,0
+PO-1024,4,DSK-160,Standing desk 160cm,15,438.22,0
+PO-1024,5,DRL-18V,Cordless drill 18V,40,103.23,0
+PO-1024,6,LBL-4X6,Shipping labels 4x6 roll,60,15.77,0
+PO-1025,1,RCK-HD,Heavy duty shelving rack,45,310.98,0
+PO-1025,2,GLV-NIT,Nitrile gloves box of 100,60,10.21,0
+PO-1025,3,HLM-STD,Safety helmet,35,19.46,0
+PO-1026,1,SCN-BAR,Barcode scanner,25,234.05,0
+PO-1026,2,WRAP-ST,Stretch wrap roll,25,19.95,0
+PO-1026,3,CLN-FLR,Floor cleaner 5L,60,15.96,0
+PO-1026,4,LMP-LED,LED tube 1200mm,25,14.55,0
+PO-1026,5,DSK-160,Standing desk 160cm,25,506.36,0
+PO-1027,1,LMP-LED,LED tube 1200mm,40,9.98,0
+PO-1028,1,SCN-BAR,Barcode scanner,25,141.23,0
+PO-1028,2,PAL-EU,Euro pallet,45,19.93,0
+PO-1028,3,LMP-LED,LED tube 1200mm,60,7.24,0
+PO-1028,4,RCK-HD,Heavy duty shelving rack,25,188.60,0
+PO-1028,5,WRAP-ST,Stretch wrap roll,50,14.63,0
+PO-1028,6,PAP-A4,A4 copy paper case,45,27.70,0
+PO-1029,1,PAP-A4,A4 copy paper case,10,43.83,0
+PO-1030,1,LMP-LED,LED tube 1200mm,35,14.14,0
+PO-1030,2,CHR-OFF,Office chair,15,195.78,0
+PO-1030,3,LBL-4X6,Shipping labels 4x6 roll,30,11.14,0
+PO-1031,1,HLM-STD,Safety helmet,60,15.64,0
+PO-1031,2,DSK-160,Standing desk 160cm,60,498.48,0
+PO-1031,3,CHR-OFF,Office chair,45,244.56,0
+PO-1031,4,LBL-4X6,Shipping labels 4x6 roll,30,14.59,0
+PO-1031,5,TAPE-48,Packing tape 48mm,10,4.63,0
+PO-1031,6,RCK-HD,Heavy duty shelving rack,15,193.96,0
+PO-1032,1,BOX-S,Corrugated box small,40,2.63,0
+PO-1033,1,DRL-18V,Cordless drill 18V,35,144.08,0
+PO-1033,2,CLN-FLR,Floor cleaner 5L,35,13.86,0
+PO-1033,3,PAP-A4,A4 copy paper case,10,26.28,0
+PO-1034,1,LMP-LED,LED tube 1200mm,15,6.11,0
+PO-1035,1,DRL-18V,Cordless drill 18V,40,96.48,0
+PO-1036,1,LBL-4X6,Shipping labels 4x6 roll,55,15.88,0
+PO-1036,2,PAP-A4,A4 copy paper case,35,28.66,0
+PO-1037,1,CHR-OFF,Office chair,10,126.70,0
+PO-1037,2,RCK-HD,Heavy duty shelving rack,30,199.59,0
+PO-1037,3,BOX-S,Corrugated box small,50,2.98,0
+PO-1038,1,CLN-FLR,Floor cleaner 5L,10,21.62,0
+PO-1038,2,GLV-NIT,Nitrile gloves box of 100,25,7.12,0
+PO-1038,3,PAP-A4,A4 copy paper case,30,43.13,0
+PO-1038,4,RCK-HD,Heavy duty shelving rack,40,241.95,0
+PO-1039,1,TAPE-48,Packing tape 48mm,10,3.06,0
+PO-1039,2,DRL-18V,Cordless drill 18V,30,108.01,0
+PO-1039,3,CHR-OFF,Office chair,60,112.23,0
+PO-1039,4,WRAP-ST,Stretch wrap roll,30,15.09,0
+PO-1040,1,HLM-STD,Safety helmet,20,29.30,0
+PO-1041,1,WRAP-ST,Stretch wrap roll,30,15.90,0
+PO-1041,2,BOX-S,Corrugated box small,45,2.35,0
+PO-1041,3,CLN-FLR,Floor cleaner 5L,50,11.47,0
+PO-1041,4,LMP-LED,LED tube 1200mm,40,13.78,0
+PO-1041,5,CHR-OFF,Office chair,60,101.49,0
+PO-1042,1,TAPE-48,Packing tape 48mm,25,4.74,0
+PO-1043,1,TAPE-48,Packing tape 48mm,45,4.43,0
+PO-1044,1,PAP-A4,A4 copy paper case,15,28.53,0
+PO-1045,1,WRAP-ST,Stretch wrap roll,40,10.75,0
+PO-1045,2,PAL-EU,Euro pallet,25,15.46,0
+PO-1045,3,BOX-S,Corrugated box small,35,2.39,0
+PO-1045,4,TAPE-48,Packing tape 48mm,15,3.44,0
+PO-1045,5,HLM-STD,Safety helmet,40,20.06,0
+PO-1046,1,LMP-LED,LED tube 1200mm,50,8.11,0
+PO-1046,2,TAPE-48,Packing tape 48mm,50,2.79,0
+PO-1046,3,CLN-FLR,Floor cleaner 5L,35,22.91,0
+PO-1046,4,LBL-4X6,Shipping labels 4x6 roll,10,11.73,0
+PO-1046,5,PAL-EU,Euro pallet,25,16.32,0
+PO-1046,6,SCN-BAR,Barcode scanner,35,237.98,0
+PO-1047,1,TAPE-48,Packing tape 48mm,60,4.03,0
+PO-1047,2,BOX-L,Corrugated box large,30,6.26,0
+PO-1047,3,DRL-18V,Cordless drill 18V,15,178.29,0
+PO-1047,4,PAL-EU,Euro pallet,35,29.38,0
+PO-1047,5,CLN-FLR,Floor cleaner 5L,45,17.62,0
+PO-1048,1,PAP-A4,A4 copy paper case,55,36.36,0
+PO-1048,2,DSK-160,Standing desk 160cm,60,511.35,0
+PO-1048,3,WRAP-ST,Stretch wrap roll,15,13.25,0
+PO-1048,4,CHR-OFF,Office chair,30,228.21,0
+PO-1049,1,BOX-L,Corrugated box large,20,7.70,0
+PO-1050,1,RCK-HD,Heavy duty shelving rack,35,266.72,0
+PO-1050,2,CLN-FLR,Floor cleaner 5L,40,19.10,0
+PO-1050,3,DSK-160,Standing desk 160cm,35,372.86,0
+PO-1050,4,GLV-NIT,Nitrile gloves box of 100,10,9.29,0
+PO-1050,5,WRAP-ST,Stretch wrap roll,10,14.18,0
