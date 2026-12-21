@@ -25,3 +25,4 @@ next-env.d.ts
 # misc
 uploads/
 .DS_Store
+.neon
