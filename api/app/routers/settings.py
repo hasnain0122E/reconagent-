@@ -6,12 +6,8 @@ from pydantic import ValidationError
 from app.auth.deps import CurrentUser, SessionDep, require_roles
 from app.models import User
 from app.models.enums import Role
-from app.services.settings import (
-    RuleSettings,
-    RuleSettingsUpdate,
-    get_rule_settings,
-    update_rule_settings,
-)
+from app.schemas.settings import RuleSettings, RuleSettingsUpdate
+from app.services.settings import get_rule_settings, update_rule_settings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
