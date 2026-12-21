@@ -1,85 +1,51 @@
 # Adapted from mshojaei77/invoice-to-pay-agent (MIT)
-from __future__ import annotations
+"""R-12 exact duplicates and R-13 near duplicates."""
 
-import json
+import re
+import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
-from decimal import Decimal
-from pathlib import Path
 
-from rapidfuzz import fuzz
+from app.schemas.matching import ExistingInvoice, ReasonCode
 
 
 @dataclass(frozen=True)
-class DuplicateCandidate:
-    invoice_number: str
-    vendor_name: str
-    total_amount: str
-    issue_date: str
-    reason: str
-    score: float
+class DuplicateResult:
+    reason: ReasonCode | None = None
+    invoice_id: uuid.UUID | None = None  # the earlier invoice
 
 
-def load_seen_invoices(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
+def normalize_invoice_number(number: str) -> str:
+    """Upper-case, no spaces or dashes, no leading zeros: "inv-0042" and "INV 42" are equal."""
+    compact = re.sub(r"[\s\-\u2010-\u2015]", "", number).upper()
+    return re.sub(r"(?<![0-9])0+(?=[0-9])", "", compact)
 
-    return [
-        json.loads(line)
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+
+def check_duplicates(
+    candidate: ExistingInvoice, existing: Sequence[ExistingInvoice], near_dup_days: int = 7
+) -> DuplicateResult:
+    if not candidate.invoice_number:
+        return DuplicateResult()
+    others = [
+        other
+        for other in existing
+        if other.id != candidate.id
+        and other.vendor_id == candidate.vendor_id
+        and other.invoice_number
     ]
+    for other in others:
+        if other.invoice_number == candidate.invoice_number:
+            return DuplicateResult(ReasonCode.DUPLICATE, other.id)
 
-
-def check_duplicate(
-    vendor_name: str,
-    invoice_number: str,
-    total_amount: Decimal,
-    issue_date: date,
-    seen_path: Path = Path("data/processed/seen_invoices.jsonl"),
-) -> dict:
-    seen = load_seen_invoices(seen_path)
-    candidates: list[DuplicateCandidate] = []
-
-    for old in seen:
-        vendor_score = fuzz.token_sort_ratio(vendor_name.upper(), old["vendor_name"].upper())
-
-        if vendor_score >= 90 and invoice_number == old["invoice_number"]:
-            candidates.append(
-                DuplicateCandidate(
-                    invoice_number=old["invoice_number"],
-                    vendor_name=old["vendor_name"],
-                    total_amount=old["total_amount"],
-                    issue_date=old["issue_date"],
-                    reason="same_vendor_and_invoice_number",
-                    score=100.0,
-                )
-            )
-
-        elif (
-            vendor_score >= 85
-            and str(total_amount) == old["total_amount"]
-            and issue_date.isoformat() == old["issue_date"]
+    number = normalize_invoice_number(candidate.invoice_number)
+    for other in others:
+        if (
+            candidate.total is not None
+            and candidate.total == other.total
+            and candidate.invoice_date is not None
+            and other.invoice_date is not None
+            and abs((candidate.invoice_date - other.invoice_date).days) <= near_dup_days
+            and normalize_invoice_number(other.invoice_number or "") == number
         ):
-            candidates.append(
-                DuplicateCandidate(
-                    invoice_number=old["invoice_number"],
-                    vendor_name=old["vendor_name"],
-                    total_amount=old["total_amount"],
-                    issue_date=old["issue_date"],
-                    reason="same_vendor_total_and_issue_date",
-                    score=float(vendor_score),
-                )
-            )
-
-    if any(c.score == 100.0 for c in candidates):
-        status = "confirmed_duplicate"
-    elif candidates:
-        status = "possible_duplicate"
-    else:
-        status = "clear"
-
-    return {
-        "duplicate_status": status,
-        "duplicate_candidates": [c.__dict__ for c in candidates],
-    }
+            return DuplicateResult(ReasonCode.NEAR_DUPLICATE, other.id)
+    return DuplicateResult()

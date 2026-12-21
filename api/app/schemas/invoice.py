@@ -1,49 +1,37 @@
 # Adapted from mshojaei77/invoice-to-pay-agent (MIT)
-from __future__ import annotations
+"""What the Extraction Agent reads from a document.
+
+Nothing is rejected here for being wrong (bad totals, future dates, credit notes): the checks in
+app/domain flag those for a person. A value that is not visible is null, never guessed (R-07).
+"""
 
 from datetime import date
 from decimal import Decimal
 
-from pydantic import Field, model_validator
-
-from app.schemas.common import Currency, LineItem, Party, StrictBaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class Invoice(StrictBaseModel):
-    document_type: str = "invoice"
+class InvoiceLineExtract(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-    invoice_number: str = Field(min_length=1)
-    po_number: str | None = None
+    description: str | None = None
+    qty: Decimal | None = None
+    unit_price: Decimal | None = None
+    line_total: Decimal | None = None
 
-    vendor: Party
-    buyer: Party | None = None
 
-    issue_date: date
+class InvoiceExtract(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    vendor_name: str | None = None
+    vendor_tax_id: str | None = None
+    invoice_number: str | None = None
+    invoice_date: date | None = None
     due_date: date | None = None
-
-    currency: Currency
-    line_items: list[LineItem] = Field(min_length=1)
-
-    subtotal: Decimal = Field(gt=Decimal("0"))
-    tax_amount: Decimal = Field(ge=Decimal("0"))
-    total_amount: Decimal = Field(gt=Decimal("0"))
-
-    @model_validator(mode="after")
-    def validate_dates_and_totals(self) -> "Invoice":
-        today = date.today()
-
-        if self.issue_date > today:
-            raise ValueError("issue_date cannot be in the future")
-
-        if self.due_date and self.due_date < self.issue_date:
-            raise ValueError("due_date cannot be before issue_date")
-
-        calculated_subtotal = sum(item.line_total for item in self.line_items)
-        if abs(calculated_subtotal - self.subtotal) > Decimal("0.02"):
-            raise ValueError("line-item totals do not match subtotal")
-
-        calculated_total = self.subtotal + self.tax_amount
-        if abs(calculated_total - self.total_amount) > Decimal("0.02"):
-            raise ValueError("subtotal plus tax does not match total_amount")
-
-        return self
+    po_number: str | None = None
+    currency: str | None = None
+    lines: list[InvoiceLineExtract]
+    subtotal: Decimal | None = None
+    tax: Decimal | None = None
+    total: Decimal | None = None
+    field_confidence: dict[str, float] = Field(default_factory=dict)

@@ -12,6 +12,6 @@ class User(UUIDMixin, CreatedAtMixin, Base):
     name: Mapped[str]
     password_hash: Mapped[str]
     role: Mapped[str]
-    # NULL = use the role default (see services/settings.py::approval_limit_for).
+    # NULL = use the role default (see domain/approvals.py::approval_limit_for).
     approval_limit: Mapped[Money | None]
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
