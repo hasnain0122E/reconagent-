@@ -18,7 +18,7 @@ All tables exist in Neon via Alembic, users can log in with a role, routes are p
 | po_lines | id, po_id, line_no, sku, description, qty_ordered NUMERIC, unit_price NUMERIC(14,2), qty_invoiced NUMERIC default 0 |
 | goods_receipts | id, po_id, grn_number, received_date |
 | grn_lines | id, grn_id, po_line_id, qty_received NUMERIC |
-| invoices | id, vendor_id (nullable), invoice_number, invoice_date, due_date, po_number, currency, subtotal, tax, total, status, source (upload/email), uploaded_by, last_edited_by, accepted_by, accept_reason, is_urgent, field_confidence JSONB, duplicate_of (nullable), created_at, updated_at |
+| invoices | id, vendor_id (nullable), vendor_name, vendor_tax_id (both as printed), invoice_number, invoice_date, due_date, po_number, currency, subtotal, tax, total, status, source (upload/email), uploaded_by, last_edited_by, accepted_by, accept_reason, is_urgent, field_confidence JSONB, duplicate_of (nullable), created_at, updated_at |
 | invoice_files | id, invoice_id, filename, content_type, size_bytes, sha256 (unique), data BYTEA, page_count |
 | invoice_lines | id, invoice_id, line_no, description, qty, unit_price, line_total, matched_po_line_id, confidence JSONB |
 | match_results | id, invoice_id, passed bool, reason_codes TEXT[], details JSONB, created_at |

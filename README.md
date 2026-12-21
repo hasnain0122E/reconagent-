@@ -14,7 +14,7 @@ uv sync
 uv run alembic upgrade head              # create the tables
 uv run python -m scripts.seed            # demo users, vendors, POs, GRNs (safe to repeat)
 uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
-uv run pytest -n 4                       # needs TEST_DATABASE_URL
+uv run pytest -n 8 --dist worksteal      # needs TEST_DATABASE_URL
 uv run ruff check .
 
 # frontend (second terminal)

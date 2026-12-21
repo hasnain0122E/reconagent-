@@ -39,7 +39,7 @@ docs/           brief, porting notes, diagrams, MIS report
 
 1. `api/app/domain/` is pure Python. It must never import from `agents/`, `tools/`, `graphs/` or any LLM library.
 2. No arithmetic, tolerance check, permission check or status decision is ever done by an LLM.
-3. Invoice status changes only through `domain/status.py::transition_status()`, which validates the transition and writes `audit_log`.
+3. Invoice status changes only through `services/matching_service.py::transition_status()`, which validates the transition with `domain/status.py` and writes `audit_log`.
 4. Money is `Decimal` in Python and `NUMERIC(14,2)` in the database. Never `float`.
 5. Every LLM output is a Pydantic model (`with_structured_output` or `response_format`). Invalid output → retry once → `NEEDS_MANUAL`.
 6. Agents only get the tools listed for them in `specs/00-product.md`. Agents can never approve, change status, edit vendors or change settings.
@@ -63,7 +63,7 @@ uv sync
 uv run uvicorn app.main:app --reload          # http://localhost:8000/docs
 uv run alembic upgrade head
 uv run python -m scripts.seed
-uv run pytest -n 4                            # all tests, in parallel (each worker has its own database)
+uv run pytest -n 8 --dist worksteal           # all tests, in parallel (each worker has its own database)
 uv run pytest tests/unit -k r15               # one rule
 uv run ruff check . --fix
 

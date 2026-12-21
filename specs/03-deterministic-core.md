@@ -34,7 +34,17 @@ Reference repo cloned at `C:\dev\reference\invoice-to-pay-agent` (MIT). Read `do
 | urgency.py | `is_urgent(invoice, vendor, today)` | R-31 |
 | reconciliation.py | `match_bank_line(line, approved_invoices, settings) -> list[Candidate]`, `subset_sum_match(amount, invoices, max_n=6)` | R-32, R-33 |
 
-Line matching: match invoice line → PO line by SKU if present, else best fuzzy description match ≥ 85; unmatched → UNORDERED_ITEM.
+Line matching: match invoice line → PO line by SKU if the description contains one, else best fuzzy description match ≥ 85; unmatched → UNORDERED_ITEM.
+
+Decisions where the rules were silent:
+- Expected total (R-17) = PO price × invoiced quantity for matched lines + invoice tax.
+- Shipping or discount lines that are not on the PO → `UNORDERED_ITEM`.
+- Credit notes (negative total) and invoices in another currency than the PO → `TOTAL_VARIANCE`, never matched.
+- Future invoice date, due date before invoice date, or a line without quantity or price → `LOW_CONFIDENCE` (a person confirms).
+- A PO that belongs to another vendor → `PO_NOT_FOUND`.
+- Received quantity is used up by other invoices in MATCHED, PENDING_APPROVAL, APPROVED_FOR_PAYMENT or PAID.
+- Status after checks: UNKNOWN_VENDOR → `UNKNOWN_VENDOR`, VENDOR_BLOCKED → `ON_HOLD`, any other code → `EXCEPTION`.
+- Over $20,000 the first approval comes from an approver, even above their own limit; the second from a manager.
 
 ### DB-facing wrapper (`app/services/matching_service.py`)
 - `transition_status(session, invoice, new_status, actor)` — validates with `status.can_transition`, writes audit, uses an idempotency check (no-op if already in that status from the same action).
@@ -43,19 +53,19 @@ Line matching: match invoice line → PO line by SKU if present, else best fuzzy
 
 ## Acceptance criteria
 
-- [ ] Unit tests named after rules, e.g. `test_r15_price_3pct_over_is_variance`, covering T-01…T-11 and T-14 from the brief.
-- [ ] Hypothesis tests: recomputed totals always pass R-08; `normalize_invoice_number` is idempotent; tolerance functions are symmetric around the PO price.
-- [ ] Edge cases tested: credit note (negative total), zero-amount invoice, $0.01 rounding, partial delivery with two GRNs, two invoices exhausting one PO, discount and shipping lines, future-dated invoice, due date before invoice date.
-- [ ] `app/domain/` imports nothing from langchain/langgraph/agents (add a test that greps imports).
-- [ ] Coverage of `app/domain/` ≥ 90%.
+- [x] Unit tests named after rules, e.g. `test_r15_price_3pct_over_is_variance`, covering T-01…T-11 and T-14 from the brief.
+- [x] Hypothesis tests: recomputed totals always pass R-08; `normalize_invoice_number` is idempotent; tolerance functions are symmetric around the PO price.
+- [x] Edge cases tested: credit note (negative total), zero-amount invoice, $0.01 rounding, partial delivery with two GRNs, two invoices exhausting one PO, discount and shipping lines, future-dated invoice, due date before invoice date.
+- [x] `app/domain/` imports nothing from langchain/langgraph/agents (add a test that greps imports).
+- [x] Coverage of `app/domain/` ≥ 90%.
 
 ## Tasks
 
-- [ ] Port commit
-- [ ] Schemas + ReasonCode
-- [ ] arithmetic, vendors, duplicates (+ tests)
-- [ ] matching (+ tests incl. edge cases)
-- [ ] status, approvals, urgency, confidence (+ tests)
-- [ ] reconciliation pure functions (+ tests)
-- [ ] matching_service + transition_status + debug route
-- [ ] import-boundary test, coverage check
+- [x] Port commit
+- [x] Schemas + ReasonCode
+- [x] arithmetic, vendors, duplicates (+ tests)
+- [x] matching (+ tests incl. edge cases)
+- [x] status, approvals, urgency, confidence (+ tests)
+- [x] reconciliation pure functions (+ tests)
+- [x] matching_service + transition_status + debug route
+- [x] import-boundary test, coverage check
