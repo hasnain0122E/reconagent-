@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.db import get_session
-from app.routers import auth, debug, purchase_orders, settings, vendors
+from app.routers import auth, debug, invoices, purchase_orders, settings, vendors
 
 app = FastAPI(title="ReconAgent API")
 
@@ -18,7 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (auth, settings, vendors, purchase_orders, debug):
+for module in (auth, settings, vendors, purchase_orders, invoices, debug):
     app.include_router(module.router)
 
 
