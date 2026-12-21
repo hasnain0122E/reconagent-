@@ -1,5 +1,7 @@
 """Async database engine and session dependency."""
 
+import asyncio
+import sys
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
@@ -12,13 +14,20 @@ from sqlalchemy.ext.asyncio import (
 
 from app.config import get_settings
 
+# psycopg 3 async cannot run on Windows' default Proactor event loop.
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+# Neon's pooler (PgBouncer) shares connections, so server-side prepared statements are off.
+CONNECT_ARGS = {"prepare_threshold": None}
+
 
 @lru_cache
 def get_engine() -> AsyncEngine:
     # With no DATABASE_URL configured, use an unreachable placeholder so /health
     # reports db=false instead of crashing with a 500.
     url = get_settings().database_url or "postgresql+psycopg://unconfigured:unconfigured@invalid/db"
-    return create_async_engine(url, pool_pre_ping=True)
+    return create_async_engine(url, pool_pre_ping=True, connect_args=CONNECT_ARGS)
 
 
 @lru_cache
