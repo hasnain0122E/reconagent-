@@ -1,0 +1,21 @@
+code,name,tax_id,email,bank_last4,status,payment_terms_days,early_discount_pct,early_discount_days
+V001,BrightPak Ltd,41-4126834,billing@brightpakltd.example.com,4391,active,30,0.02,10
+V002,Bright Pak Limited,54-8131175,billing@brightpaklimited.example.com,3436,active,30,,
+V003,Northwind Paper Co,61-2929390,billing@northwindpaperco.example.com,9187,active,30,,
+V004,Cedar Valley Foods,41-4615539,billing@cedarvalleyfoods.example.com,2562,active,14,,
+V005,Apex Office Supplies,70-6220761,billing@apexofficesupplies.example.com,4478,active,30,0.01,15
+V006,Harbor Freight Partners,97-1058488,billing@harborfreightpartners.example.com,2813,active,45,,
+V007,Summit Cleaning Products,18-6348062,billing@summitcleaningproducts.example.com,5653,active,30,,
+V008,Pioneer Packaging Inc,46-2086148,billing@pioneerpackaginginc.example.com,9134,active,60,0.02,10
+V009,Lakeside Electrical,21-4495173,billing@lakesideelectrical.example.com,6899,active,30,,
+V010,Granite Tools and Hardware,89-3926079,billing@granitetoolsandhardware.example.com,0519,active,30,,
+V011,Evergreen Pallets,85-2342929,billing@evergreenpallets.example.com,8693,active,15,,
+V012,Metro Label Printing,99-7357613,billing@metrolabelprinting.example.com,2424,active,30,,
+V013,Coastal Beverage Supply,85-8501381,billing@coastalbeveragesupply.example.com,7981,active,21,,
+V014,Silverline Logistics,79-4371405,billing@silverlinelogistics.example.com,3166,active,30,,
+V015,Oakridge Furniture,81-2759739,billing@oakridgefurniture.example.com,2957,active,45,0.015,10
+V016,Delta Safety Equipment,30-8319602,billing@deltasafetyequipment.example.com,6606,active,30,,
+V017,Quantum IT Services,81-7696503,billing@quantumitservices.example.com,2287,active,30,,
+V018,Redwood Janitorial,17-4886275,billing@redwoodjanitorial.example.com,6532,inactive,30,,
+V019,Old Mill Trading,81-6697845,billing@oldmilltrading.example.com,1402,inactive,30,,
+V020,Falcon Industrial Parts,10-3170996,billing@falconindustrialparts.example.com,9342,on_hold,30,,
