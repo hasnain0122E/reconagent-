@@ -23,20 +23,20 @@ A running FastAPI app and a running Next.js app in one repo, connected to the Ne
 
 ## Acceptance criteria
 
-- [ ] `uv run uvicorn app.main:app --reload` starts; `http://localhost:8000/health` returns `{"status":"ok","db":true}` against Neon dev.
-- [ ] `pnpm dev` starts; `http://localhost:3000` shows "API: ok, DB: ok".
-- [ ] `uv run pytest` passes (at least a test for `/health` using httpx `AsyncClient`).
-- [ ] `uv run ruff check .`, `pnpm lint` and `pnpm build` pass.
-- [ ] No secrets in git (`git grep -i "api_key="` finds only `.env.example` placeholders).
+- [x] `uv run uvicorn app.main:app --reload` starts; `http://localhost:8000/health` returns `{"status":"ok","db":true}` against Neon dev.
+- [x] `pnpm dev` starts; `http://localhost:3000` shows "API: ok, DB: ok".
+- [x] `uv run pytest` passes (at least a test for `/health` using httpx `AsyncClient`).
+- [x] `uv run ruff check .`, `pnpm lint` and `pnpm build` pass.
+- [x] No secrets in git (`git grep -i "api_key="` finds only `.env.example` placeholders).
 
 ## Tasks
 
-- [ ] Create folders and root files
-- [ ] `uv init --app --python 3.12` in `api/`, add dependencies
-- [ ] config.py, db.py, main.py with /health
-- [ ] test for /health
-- [ ] `pnpm create next-app@latest web --ts --tailwind --eslint --app --use-pnpm`; `pnpm dlx shadcn@latest init`
-- [ ] Add TanStack Query provider, `lib/api.ts` (openapi-fetch client), home page health check
-- [ ] gen:api script, `.env.example` files
-- [ ] CI workflow
-- [ ] Update README "How to run locally"
+- [x] Create folders and root files
+- [x] `uv init --app --python 3.12` in `api/`, add dependencies
+- [x] config.py, db.py, main.py with /health
+- [x] test for /health
+- [x] `pnpm create next-app@latest web --ts --tailwind --eslint --app --use-pnpm`; `pnpm dlx shadcn@latest init`
+- [x] Add TanStack Query provider, `lib/api.ts` (openapi-fetch client), home page health check
+- [x] gen:api script, `.env.example` files
+- [x] CI workflow
+- [x] Update README "How to run locally"
