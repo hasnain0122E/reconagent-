@@ -10,7 +10,7 @@ import hashlib
 import os
 import uuid
 from collections.abc import AsyncIterator, Callable, Iterator
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 import psycopg
@@ -33,13 +33,18 @@ TEST_URL = Settings().test_database_url
 # run against the same Neon branch (local or CI) agrees on it.
 os.environ["JWT_SECRET"] = "test-only-secret-" + "x" * 32
 os.environ["REPORTS_DB_PASSWORD"] = "Ro1-" + hashlib.sha256(TEST_URL.encode()).hexdigest()
+os.environ["GROQ_API_KEY"] = "test-not-a-key"
+os.environ["LANGSMITH_TRACING"] = "false"
 get_settings.cache_clear()
 
+from app.agents import llm  # noqa: E402
 from app.auth.security import create_access_token  # noqa: E402
 from app.db import get_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
+from app.services import pipeline  # noqa: E402
 from scripts.seed import SEED_DIR, seed, seed_id  # noqa: E402
+from tests.fake_llm import FakeChat  # noqa: E402
 
 
 def _direct_test_url() -> URL:
@@ -198,6 +203,29 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
         yield http
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def background_session(session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Background processing uses the test's session, so its work is rolled back too."""
+
+    @asynccontextmanager
+    async def scope() -> AsyncIterator[AsyncSession]:
+        yield session
+
+    monkeypatch.setattr(pipeline, "session_scope", scope)
+
+
+@pytest.fixture
+def fake_llm(monkeypatch: pytest.MonkeyPatch) -> Callable[..., FakeChat]:
+    """fake_llm(answer, answer, ...) replaces every model with one that gives these answers."""
+
+    def install(*answers: object) -> FakeChat:
+        model = FakeChat(answers=list(answers), received=[])
+        monkeypatch.setattr(llm, "build_model", lambda tier: model)
+        return model
+
+    return install
 
 
 def user_id(role: str) -> uuid.UUID:

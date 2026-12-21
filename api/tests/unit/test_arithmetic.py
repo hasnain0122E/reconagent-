@@ -68,3 +68,12 @@ def test_r08_recomputed_totals_always_pass(lines, tax):
     first = recompute(extract)
     stated = extract.model_copy(update={"subtotal": first.subtotal, "total": first.total})
     assert recompute(stated).ok
+
+
+def test_r07_model_is_asked_for_every_field_but_may_answer_null():
+    """An optional field is silently left out, and R-08 then has no line total to check."""
+    schema = InvoiceExtract.model_json_schema()
+    line = schema["$defs"]["InvoiceLineExtract"]
+    assert set(schema["required"]) == set(InvoiceExtract.model_fields)
+    assert "line_total" in line["required"]
+    assert InvoiceExtract(lines=[{}]).lines[0].line_total is None

@@ -22,7 +22,7 @@ class VendorMatch:
     blocked: bool = False  # R-11
 
 
-def _tax_key(tax_id: str | None) -> str:
+def tax_key(tax_id: str | None) -> str:
     return re.sub(r"[^0-9A-Z]", "", (tax_id or "").upper())
 
 
@@ -35,10 +35,10 @@ def match_vendor(extract: InvoiceExtract, vendors: Sequence[VendorRecord]) -> Ve
     def found(vendor: VendorRecord, method: Literal["tax_id", "name"], score: float) -> VendorMatch:
         return VendorMatch(vendor.id, method, score, blocked=vendor.status != "active")
 
-    tax_key = _tax_key(extract.vendor_tax_id)
-    if tax_key:
+    wanted = tax_key(extract.vendor_tax_id)
+    if wanted:
         for vendor in vendors:
-            if _tax_key(vendor.tax_id) == tax_key:
+            if tax_key(vendor.tax_id) == wanted:
                 return found(vendor, "tax_id", 100)
 
     if not extract.vendor_name:
