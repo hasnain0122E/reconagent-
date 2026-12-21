@@ -4,6 +4,95 @@
  */
 
 export interface paths {
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Settings
+         * @description Any logged-in user can read the rules, because the UI explains limits with them.
+         */
+        get: operations["read_settings_settings_get"];
+        /** Write Settings */
+        put: operations["write_settings_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vendors */
+        get: operations["list_vendors_vendors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchase-orders/{po_number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Purchase Order */
+        get: operations["get_purchase_order_purchase_orders__po_number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -25,6 +114,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** GRNLineOut */
+        GRNLineOut: {
+            /**
+             * Po Line Id
+             * Format: uuid
+             */
+            po_line_id: string;
+            /** Qty Received */
+            qty_received: string;
+        };
+        /** GoodsReceiptOut */
+        GoodsReceiptOut: {
+            /** Grn Number */
+            grn_number: string;
+            /**
+             * Received Date
+             * Format: date
+             */
+            received_date: string;
+            /** Lines */
+            lines: components["schemas"]["GRNLineOut"][];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /** Status */
@@ -32,6 +148,234 @@ export interface components {
             /** Db */
             db: boolean;
         };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** LoginResponse */
+        LoginResponse: {
+            /** Access Token */
+            access_token: string;
+            user: components["schemas"]["UserOut"];
+        };
+        /** MeOut */
+        MeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            role: components["schemas"]["Role"];
+            /** Email */
+            email: string;
+            /** Approval Limit */
+            approval_limit: string | null;
+        };
+        /** POLineOut */
+        POLineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line No */
+            line_no: number;
+            /** Sku */
+            sku: string | null;
+            /** Description */
+            description: string;
+            /** Qty Ordered */
+            qty_ordered: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Qty Invoiced */
+            qty_invoiced: string;
+        };
+        /**
+         * POStatus
+         * @enum {string}
+         */
+        POStatus: "open" | "closed" | "fully_invoiced";
+        /** POVendorOut */
+        POVendorOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** PurchaseOrderOut */
+        PurchaseOrderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Po Number */
+            po_number: string;
+            status: components["schemas"]["POStatus"];
+            /**
+             * Order Date
+             * Format: date
+             */
+            order_date: string;
+            /** Currency */
+            currency: string;
+            vendor: components["schemas"]["POVendorOut"];
+            /** Lines */
+            lines: components["schemas"]["POLineOut"][];
+            /** Receipts */
+            receipts: components["schemas"]["GoodsReceiptOut"][];
+        };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "clerk" | "approver" | "manager" | "admin";
+        /**
+         * RuleSettings
+         * @description Defaults from specs/00-product.md. A row in `settings` overrides its field.
+         */
+        RuleSettings: {
+            /**
+             * Price Tolerance Pct
+             * @default 0.02
+             */
+            price_tolerance_pct: string;
+            /**
+             * Price Tolerance Abs
+             * @default 5
+             */
+            price_tolerance_abs: string;
+            /**
+             * Total Tolerance Pct
+             * @default 0.01
+             */
+            total_tolerance_pct: string;
+            /**
+             * Total Tolerance Abs
+             * @default 25
+             */
+            total_tolerance_abs: string;
+            /**
+             * Po Required Over
+             * @default 500
+             */
+            po_required_over: string;
+            /**
+             * Approver Limit
+             * @default 5000
+             */
+            approver_limit: string;
+            /**
+             * Dual Approval Over
+             * @default 20000
+             */
+            dual_approval_over: string;
+            /**
+             * Near Dup Days
+             * @default 7
+             */
+            near_dup_days: number;
+            /**
+             * Bank Date Window Days
+             * @default 5
+             */
+            bank_date_window_days: number;
+            /**
+             * Unpaid Alert Days
+             * @default 10
+             */
+            unpaid_alert_days: number;
+            /** Monthly Ai Budget Usd */
+            monthly_ai_budget_usd?: string;
+        };
+        /** RuleSettingsUpdate */
+        RuleSettingsUpdate: {
+            /** Price Tolerance Pct */
+            price_tolerance_pct?: number | string | null;
+            /** Price Tolerance Abs */
+            price_tolerance_abs?: number | string | null;
+            /** Total Tolerance Pct */
+            total_tolerance_pct?: number | string | null;
+            /** Total Tolerance Abs */
+            total_tolerance_abs?: number | string | null;
+            /** Po Required Over */
+            po_required_over?: number | string | null;
+            /** Approver Limit */
+            approver_limit?: number | string | null;
+            /** Dual Approval Over */
+            dual_approval_over?: number | string | null;
+            /** Near Dup Days */
+            near_dup_days?: number | null;
+            /** Bank Date Window Days */
+            bank_date_window_days?: number | null;
+            /** Unpaid Alert Days */
+            unpaid_alert_days?: number | null;
+            /** Monthly Ai Budget Usd */
+            monthly_ai_budget_usd?: number | string | null;
+        };
+        /** UserOut */
+        UserOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            role: components["schemas"]["Role"];
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** VendorOut */
+        VendorOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Tax Id */
+            tax_id: string | null;
+            /** Email */
+            email: string | null;
+            /** Bank Last4 */
+            bank_last4: string | null;
+            status: components["schemas"]["VendorStatus"];
+            /** Payment Terms Days */
+            payment_terms_days: number;
+            /** Hold Until */
+            hold_until: string | null;
+            /** Early Discount Pct */
+            early_discount_pct: string | null;
+            /** Early Discount Days */
+            early_discount_days: number | null;
+        };
+        /**
+         * VendorStatus
+         * @enum {string}
+         */
+        VendorStatus: "active" | "inactive" | "on_hold";
     };
     responses: never;
     parameters: never;
@@ -41,6 +385,163 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    login_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    read_settings_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleSettings"];
+                };
+            };
+        };
+    };
+    write_settings_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_vendors_vendors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorOut"][];
+                };
+            };
+        };
+    };
+    get_purchase_order_purchase_orders__po_number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                po_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;

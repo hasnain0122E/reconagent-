@@ -1,6 +1,3 @@
-import asyncio
-import sys
-
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -9,10 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.db import get_session
-
-# psycopg 3 async cannot run on Windows' default Proactor event loop.
-if sys.platform == "win32":
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+from app.routers import auth, purchase_orders, settings, vendors
 
 app = FastAPI(title="ReconAgent API")
 
@@ -23,6 +17,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+for module in (auth, settings, vendors, purchase_orders):
+    app.include_router(module.router)
 
 
 class HealthResponse(BaseModel):
