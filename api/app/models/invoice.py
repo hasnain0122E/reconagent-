@@ -37,6 +37,9 @@ class Invoice(UUIDMixin, CreatedAtMixin, Base):
     )
 
     vendor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("vendors.id"), index=True)
+    # As printed on the document; vendor_id is what the checks made of it.
+    vendor_name: Mapped[str | None]
+    vendor_tax_id: Mapped[str | None]
     invoice_number: Mapped[str | None]
     invoice_date: Mapped[date | None]
     due_date: Mapped[date | None]
