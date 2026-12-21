@@ -27,7 +27,7 @@ A running FastAPI app and a running Next.js app in one repo, connected to the Ne
 - [x] `pnpm dev` starts; `http://localhost:3000` shows "API: ok, DB: ok".
 - [x] `uv run pytest` passes (at least a test for `/health` using httpx `AsyncClient`).
 - [x] `uv run ruff check .`, `pnpm lint` and `pnpm build` pass.
-- [ ] No secrets in git (`git grep -i "api_key="` finds only `.env.example` placeholders).
+- [x] No secrets in git (`git grep -i "api_key="` finds only `.env.example` placeholders).
 
 ## Tasks
 
