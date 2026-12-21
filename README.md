@@ -11,8 +11,10 @@ Needs: uv, Node + pnpm, a Neon Postgres `dev` branch.
 cd api
 cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET, GROQ_API_KEY ...
 uv sync
+uv run alembic upgrade head              # create the tables
+uv run python -m scripts.seed            # demo users, vendors, POs, GRNs (safe to repeat)
 uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
-uv run pytest
+uv run pytest -n 4                       # needs TEST_DATABASE_URL
 uv run ruff check .
 
 # frontend (second terminal)
@@ -23,3 +25,22 @@ pnpm dev                                  # http://localhost:3000
 pnpm gen:api                              # regenerate lib/api-types.ts (API must be running)
 pnpm lint && pnpm build
 ```
+
+On Windows keep `--reload`: without it uvicorn picks an event loop that psycopg cannot use.
+
+## Demo accounts
+
+Demo data only. All accounts use the password `Demo123!`.
+
+| Email | Role |
+|---|---|
+| clerk@demo.local | clerk |
+| approver@demo.local | approver (up to $5,000) |
+| manager@demo.local | manager |
+| admin@demo.local | admin |
+
+## Databases
+
+Use a Neon `dev` branch in `DATABASE_URL` (pooled) and `DATABASE_URL_DIRECT` (direct), and a `test`
+branch in `TEST_DATABASE_URL`. Migrations and the seed refuse to run on the `production` branch
+unless `ALLOW_PRODUCTION=1` is set for that command.
