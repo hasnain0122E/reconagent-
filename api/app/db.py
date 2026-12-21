@@ -15,7 +15,10 @@ from app.config import get_settings
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    return create_async_engine(get_settings().database_url, pool_pre_ping=True)
+    # With no DATABASE_URL configured, use an unreachable placeholder so /health
+    # reports db=false instead of crashing with a 500.
+    url = get_settings().database_url or "postgresql+psycopg://unconfigured:unconfigured@invalid/db"
+    return create_async_engine(url, pool_pre_ping=True)
 
 
 @lru_cache
