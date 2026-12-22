@@ -2,18 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { api } from "@/lib/api";
+import { api, must } from "@/lib/api";
 
 export function HealthStatus() {
   const { data, isPending, isError } = useQuery({
     queryKey: ["health"],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/health");
-      if (error || !data) throw new Error("health check failed");
-      return data;
-    },
+    queryFn: async () => must(await api.GET("/health")),
   });
-
   if (isPending) return <p>Checking API…</p>;
   if (isError) return <p>API: unreachable</p>;
   return (

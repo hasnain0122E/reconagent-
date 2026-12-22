@@ -38,6 +38,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Users */
+        get: operations["list_users_users_get"];
+        put?: never;
+        /** Create User */
+        post: operations["create_user_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update User */
+        patch: operations["update_user_users__user_id__patch"];
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -69,11 +104,29 @@ export interface paths {
         /** List Vendors */
         get: operations["list_vendors_vendors_get"];
         put?: never;
-        post?: never;
+        /** Create Vendor */
+        post: operations["create_vendor_vendors_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/vendors/{vendor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Vendor */
+        patch: operations["update_vendor_vendors__vendor_id__patch"];
         trace?: never;
     };
     "/purchase-orders/{po_number}": {
@@ -208,6 +261,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exceptions/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exception Queue
+         * @description Invoices with open exceptions: urgent first, then by due date (R-31).
+         */
+        get: operations["exception_queue_exceptions_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/exceptions": {
         parameters: {
             query?: never;
@@ -282,6 +355,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approval Queue
+         * @description Every invoice waiting for approval. `allowed` and `reason` use the rules of R-28/R-29/SD.
+         */
+        get: operations["approval_queue_approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/export": {
         parameters: {
             query?: never;
@@ -334,6 +427,18 @@ export interface components {
             /** Waiting For */
             waiting_for?: string | null;
         };
+        /**
+         * ActionOption
+         * @description One thing the current user could do now. `reason` says why not, for a disabled button.
+         */
+        ActionOption: {
+            /** Action */
+            action: string;
+            /** Allowed */
+            allowed: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             /**
@@ -352,6 +457,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** ApprovalQueueItem */
+        ApprovalQueueItem: {
+            invoice: components["schemas"]["InvoiceSummary"];
+            /** Allowed */
+            allowed: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Approvals */
+            approvals: number;
         };
         /** AuditOut */
         AuditOut: {
@@ -463,6 +578,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** ExceptionQueueItem */
+        ExceptionQueueItem: {
+            invoice: components["schemas"]["InvoiceSummary"];
+            /** Exceptions */
+            exceptions: components["schemas"]["ExceptionOut"][];
+            /** Actions */
+            actions: components["schemas"]["ActionOption"][];
         };
         /**
          * FieldsIn
@@ -610,6 +733,11 @@ export interface components {
             pending_action?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Actions
+             * @default []
+             */
+            actions: components["schemas"]["ActionOption"][];
         };
         /** InvoicePage */
         InvoicePage: {
@@ -891,6 +1019,40 @@ export interface components {
             /** Invoice Ids */
             invoice_ids: string[];
         };
+        /** UserAdminOut */
+        UserAdminOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            role: components["schemas"]["Role"];
+            /** Approval Limit */
+            approval_limit: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** UserCreate */
+        UserCreate: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            role: components["schemas"]["Role"];
+            /** Password */
+            password: string;
+            /** Approval Limit */
+            approval_limit?: number | string | null;
+        };
         /** UserOut */
         UserOut: {
             /**
@@ -901,6 +1063,16 @@ export interface components {
             /** Name */
             name: string;
             role: components["schemas"]["Role"];
+        };
+        /** UserUpdate */
+        UserUpdate: {
+            /** Name */
+            name?: string | null;
+            role?: components["schemas"]["Role"] | null;
+            /** Approval Limit */
+            approval_limit?: number | string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -914,6 +1086,28 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VendorIn */
+        VendorIn: {
+            /** Name */
+            name: string;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Bank Last4 */
+            bank_last4?: string | null;
+            /** @default active */
+            status: components["schemas"]["VendorStatus"];
+            /**
+             * Payment Terms Days
+             * @default 30
+             */
+            payment_terms_days: number;
+            /** Early Discount Pct */
+            early_discount_pct?: number | string | null;
+            /** Early Discount Days */
+            early_discount_days?: number | null;
         };
         /** VendorOut */
         VendorOut: {
@@ -945,6 +1139,24 @@ export interface components {
          * @enum {string}
          */
         VendorStatus: "active" | "inactive" | "on_hold";
+        /** VendorUpdate */
+        VendorUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Bank Last4 */
+            bank_last4?: string | null;
+            status?: components["schemas"]["VendorStatus"] | null;
+            /** Payment Terms Days */
+            payment_terms_days?: number | null;
+            /** Early Discount Pct */
+            early_discount_pct?: number | string | null;
+            /** Early Discount Days */
+            early_discount_days?: number | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1003,6 +1215,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    list_users_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"][];
+                };
+            };
+        };
+    };
+    create_user_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1076,6 +1376,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VendorOut"][];
+                };
+            };
+        };
+    };
+    create_vendor_vendors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_vendor_vendors__vendor_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1340,6 +1708,37 @@ export interface operations {
             };
         };
     };
+    exception_queue_exceptions_queue_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExceptionQueueItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_exceptions_exceptions_get: {
         parameters: {
             query?: {
@@ -1466,6 +1865,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approval_queue_approvals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalQueueItem"][];
                 };
             };
         };
