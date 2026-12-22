@@ -6,6 +6,8 @@ from functools import lru_cache
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+READONLY_ROLE = "reconagent_ro"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
@@ -15,6 +17,8 @@ class Settings(BaseSettings):
     test_database_url: str = ""
     # Password for the SELECT-only role reconagent_ro (G-13), used by migration 0003.
     reports_db_password: str = ""
+    # The report tools' connection as reconagent_ro. Empty: DATABASE_URL with that role instead.
+    reports_database_url: str = ""
 
     jwt_secret: str = ""
     jwt_expire_minutes: int = 480
@@ -37,7 +41,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str = "Accounts Payable <ap@brightline.example>"
 
-    @field_validator("database_url", "database_url_direct", "test_database_url")
+    @field_validator(
+        "database_url", "database_url_direct", "test_database_url", "reports_database_url"
+    )
     @classmethod
     def _use_psycopg_driver(cls, v: str) -> str:
         """Neon gives postgresql://...; SQLAlchemy needs the psycopg 3 driver name."""
@@ -45,6 +51,20 @@ class Settings(BaseSettings):
             if v.startswith(prefix):
                 return "postgresql+psycopg://" + v[len(prefix) :]
         return v
+
+    @property
+    def reports_url(self) -> str:
+        """G-13: always the SELECT-only role, never the app's own login. Empty if unknown."""
+        if self.reports_database_url:
+            return self.reports_database_url
+        if not (self.database_url and self.reports_db_password):
+            return ""
+        from sqlalchemy.engine import make_url
+
+        url = make_url(self.database_url).set(
+            username=READONLY_ROLE, password=self.reports_db_password
+        )
+        return url.render_as_string(hide_password=False)
 
     @property
     def cors_origin_list(self) -> list[str]:

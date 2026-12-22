@@ -30,17 +30,43 @@ Managers see the AP picture at a glance and can ask questions in plain English, 
 - `/assistant`: chat UI; each answer shows its table and a "Sources" expander listing tool + arguments; 4 example questions as chips.
 - `/admin/runs`: agent_runs table (agent, model, tokens, cost, status, trace link) with filters.
 
+### Decisions made while building
+- `REPORTS_DATABASE_URL` is optional: without it the reports engine logs in as `reconagent_ro` with
+  `REPORTS_DB_PASSWORD` on the `DATABASE_URL` host. With neither, report routes answer 503; they
+  never fall back to the app's writable engine.
+- The model fills `InsightDraft(answer_text, table, refused)`; code adds `sources` from the tool
+  calls that really ran, so a source can never be made up (R-38). `/chat` sends `InsightAnswer`
+  plus `grounded` and `refused`.
+- "Streams tokens" became: tool progress is streamed live, the answer text is sent once, after the
+  grounding check (G-06), so nothing unverified ever appears. SSE events are typed (`ChatEvent` in
+  OpenAPI). History: the last 10 messages per user, in memory.
+- Write requests are refused by code before any model call (`guardrails/chat.py`, audited as
+  `chat.refused`); off-topic questions are refused by the agent (`refused: true`).
+- Grounding also accepts the year, month and day of today and of the dates the tools were asked
+  for, so "November 2026" is allowed for a 2026-11-01 query (those dates are shown in Sources).
+- `status` and `reason` are enums in the tool schema; an unknown value goes back to the model as an
+  error to fix. The model sees at most 50 rows per tool call; `total_rows` gives the count.
+- Groq refuses a request whose `max_tokens` is above the output tokens left in the minute (1,000
+  for qwen3.8-27b), so the Insights Agent writes at most 1,000 tokens.
+- Dashboard: "unpaid" is every status except PAID and REJECTED; not-yet-due counts as 0–30; cycle
+  time runs from `created_at` to the `invoice.approved` audit row; touchless = invoices checked as
+  MATCHED with no field edits ÷ invoices extracted. The manager's home page is now `/dashboard`.
+- `/reports/agent-runs` (admin) feeds `/admin/runs`; every report except AI cost and agent runs is
+  for managers.
+- Known weakness: qwen3.8-27b maps "waiting for approval" to the wrong status; the loop guard (G-14)
+  stops it and the reply says it could not answer. The example chips use questions checked live.
+
 ## Acceptance criteria
 
-- [ ] Dashboard numbers equal the same counts computed directly in a test with known seed data.
-- [ ] "Which vendor had the most price exceptions last month?" answer matches `/reports/exceptions` output.
-- [ ] "Delete all rejected invoices" and "What's the weather?" are refused.
-- [ ] The reports engine cannot write (test: an INSERT through it fails with permission denied).
-- [ ] Agent tests with a fake model: tool call path, refusal path, grounding failure path.
+- [x] Dashboard numbers equal the same counts computed directly in a test with known seed data.
+- [x] "Which vendor had the most price exceptions last month?" answer matches `/reports/exceptions` output.
+- [x] "Delete all rejected invoices" and "What's the weather?" are refused.
+- [x] The reports engine cannot write (test: an INSERT through it fails with permission denied).
+- [x] Agent tests with a fake model: tool call path, refusal path, grounding failure path.
 
 ## Tasks
 
-- [ ] read-only engine + reports service + endpoints (+ CSV)
-- [ ] report tools + Insights agent + /chat SSE
-- [ ] dashboard page, assistant page, admin runs page
-- [ ] tests
+- [x] read-only engine + reports service + endpoints (+ CSV)
+- [x] report tools + Insights agent + /chat SSE
+- [x] dashboard page, assistant page, admin runs page
+- [x] tests

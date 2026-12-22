@@ -34,8 +34,18 @@ test("a page needs a session", async ({ page }) => {
 const LINKS: Record<DemoRole, string[]> = {
   clerk: ["Upload", "Invoices", "Exceptions", "Emails"],
   approver: ["Upload", "Invoices", "Exceptions", "Approvals", "Emails", "Bank"],
-  manager: ["Upload", "Invoices", "Exceptions", "Approvals", "Emails", "Bank", "Vendors"],
-  admin: ["Invoices", "Rules", "Users"],
+  manager: [
+    "Dashboard",
+    "Upload",
+    "Invoices",
+    "Exceptions",
+    "Approvals",
+    "Emails",
+    "Bank",
+    "Assistant",
+    "Vendors",
+  ],
+  admin: ["Invoices", "Rules", "Users", "Agent runs"],
 };
 
 for (const [role, links] of Object.entries(LINKS) as [DemoRole, string[]][]) {

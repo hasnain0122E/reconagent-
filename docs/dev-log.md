@@ -71,3 +71,26 @@ they collided on the shared database session. Tool calls now run one at a time.
   It stayed `suggested` until a person confirmed it.
 - **In the browser** (`web/e2e/bank.spec.ts`): import, the expected counts per tab, both candidates
   of the ambiguous payment shown, confirm, report.
+
+## Spec 08: dashboard and Insights chat (2026-12-22)
+
+- **Real chat runs** (qwen3.8-27b on Groq, about $0.003 each):
+  - "Which vendor had the most price exceptions last month?" (November) found none, the same as
+    `/reports/exceptions` for that month (`[]`).
+  - Asked for this month, the answer was the three-way tie at 2 (Coastal Beverage Supply, Evergreen
+    Pallets, Oakridge Furniture), with the same six rows as `/reports/exceptions`.
+  - "Delete all rejected invoices" was refused by code before any model call; "What's the
+    weather?" was refused by the agent.
+- **Groq's per-minute output limit** (1,000 tokens) made the second call of each run fail as "too
+  large" while `max_tokens` was 4,000; capping the Insights Agent at 1,000 fixed it.
+- **Grounding** first hid correct answers that named the month and year ("November 2026"); the
+  dates of the query are now facts too.
+- **In the browser:** Chrome's `scrollIntoView` now returns a promise; returned from a React effect,
+  it crashed the assistant page, so the effect uses braces.
+- **Closing run:** full API suite 438 tests passed (437 in the coverage run plus the report-tools
+  test added after), coverage 94% overall and 100% on `app/domain`; Playwright smoke 6 passed with the
+  new links; `/dashboard` checked in Chrome.
+- **`api/.env` was overwritten** by `cp .env.example .env` and restored from an older copy that
+  pointed at the production branch; logins failed with 500 (`users` does not exist) until the dev
+  URLs were back. The README now uses `cp -n`. The new `REPORTS_DB_PASSWORD` was set on the
+  `reconagent_ro` role of `dev` with `ALTER ROLE`.

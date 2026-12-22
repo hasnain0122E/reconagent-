@@ -1,0 +1,145 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+import { EmptyState, PageHeader } from "@/components/page-header";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { api, must } from "@/lib/api";
+import { moment, money, words } from "@/lib/format";
+
+const ALL = "all";
+const AGENTS = ["extraction", "exception_analyst", "communication", "reconciliation", "insights"];
+
+function costText(cost: string): string {
+  return Number(cost) > 0 && Number(cost) < 0.01 ? `$${Number(cost).toFixed(4)}` : money(cost);
+}
+
+function Filter({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Select value={value} onValueChange={(next) => onChange(next ?? ALL)}>
+      <SelectTrigger className="w-48" aria-label={label}>
+        <SelectValue>{value === ALL ? `All ${label.toLowerCase()}` : words(value)}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>All {label.toLowerCase()}</SelectItem>
+        {options.map((option) => (
+          <SelectItem key={option} value={option}>
+            {words(option)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export default function AgentRunsPage() {
+  const [agent, setAgent] = useState(ALL);
+  const [status, setStatus] = useState(ALL);
+  const query = {
+    agent: agent === ALL ? undefined : agent,
+    status: status === ALL ? undefined : status,
+  };
+  const runs = useQuery({
+    queryKey: ["agent-runs", query],
+    queryFn: async () => must(await api.GET("/reports/agent-runs", { params: { query } })),
+  });
+  const everything = useQuery({
+    queryKey: ["agent-runs", {}],
+    queryFn: async () => must(await api.GET("/reports/agent-runs")),
+  });
+  const statuses = [...new Set(["ok", ...(everything.data ?? []).map((run) => run.status)])];
+
+  return (
+    <>
+      <PageHeader title="Agent runs" description="Every model call: tokens, cost and result. Newest first, up to 500.">
+        <Filter label="Agents" value={agent} options={AGENTS} onChange={setAgent} />
+        <Filter label="Statuses" value={status} options={statuses} onChange={setStatus} />
+      </PageHeader>
+      {!runs.data ? (
+        <Skeleton className="h-64 w-full" />
+      ) : runs.data.length === 0 ? (
+        <EmptyState title="No agent runs match these filters" />
+      ) : (
+        <div className="rounded-lg border">
+          <Table data-testid="agent-runs">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Started</TableHead>
+                <TableHead>Agent</TableHead>
+                <TableHead>Model</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Tokens in</TableHead>
+                <TableHead className="text-right">Tokens out</TableHead>
+                <TableHead className="text-right">Cost</TableHead>
+                <TableHead>Invoice</TableHead>
+                <TableHead>Trace</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {runs.data.map((run) => (
+                <TableRow key={run.id}>
+                  <TableCell className="whitespace-nowrap">{moment(run.started_at)}</TableCell>
+                  <TableCell>
+                    {words(run.agent)}
+                    {run.graph && <span className="text-xs text-muted-foreground"> · {run.graph}</span>}
+                  </TableCell>
+                  <TableCell className="text-xs">{run.model}</TableCell>
+                  <TableCell>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                        run.status === "ok" ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"
+                      }`}
+                    >
+                      {words(run.status)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{run.tokens_in}</TableCell>
+                  <TableCell className="text-right tabular-nums">{run.tokens_out}</TableCell>
+                  <TableCell className="text-right tabular-nums">{costText(run.cost_usd)}</TableCell>
+                  <TableCell>
+                    {run.invoice_id ? (
+                      <Link href={`/invoices/${run.invoice_id}`} className="text-sm hover:underline">
+                        Open
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {run.trace_url ? (
+                      <a
+                        href={run.trace_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-sm hover:underline"
+                      >
+                        Trace <ExternalLink className="size-3" />
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </>
+  );
+}

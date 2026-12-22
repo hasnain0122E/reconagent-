@@ -6,15 +6,18 @@ export type NavItem = { href: string; label: string; roles: readonly Role[] };
 
 /** Links each role sees. The API still checks every request (G-18). */
 export const NAV: readonly NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", roles: ["manager"] },
   { href: "/upload", label: "Upload", roles: STAFF },
   { href: "/invoices", label: "Invoices", roles: ["clerk", "approver", "manager", "admin"] },
   { href: "/exceptions", label: "Exceptions", roles: STAFF },
   { href: "/approvals", label: "Approvals", roles: ["approver", "manager"] },
   { href: "/emails", label: "Emails", roles: STAFF },
   { href: "/bank", label: "Bank", roles: ["approver", "manager"] },
+  { href: "/assistant", label: "Assistant", roles: ["manager"] },
   { href: "/admin/vendors", label: "Vendors", roles: ["manager"] },
   { href: "/admin/rules", label: "Rules", roles: ["admin"] },
   { href: "/admin/users", label: "Users", roles: ["admin"] },
+  { href: "/admin/runs", label: "Agent runs", roles: ["admin"] },
 ];
 
 export function navFor(role: Role): NavItem[] {

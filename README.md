@@ -9,7 +9,7 @@ Needs: uv, Node + pnpm, a Neon Postgres `dev` branch.
 ```
 # backend
 cd api
-cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET, GROQ_API_KEY ...
+cp -n .env.example .env     # first time only (-n never overwrites); then fill in the values
 uv sync
 uv run alembic upgrade head              # create the tables
 uv run python -m scripts.seed            # demo users, vendors, POs, GRNs (safe to repeat)
@@ -19,7 +19,7 @@ uv run ruff check .
 
 # frontend (second terminal)
 cd web
-cp .env.example .env.local
+cp -n .env.example .env.local
 pnpm install
 pnpm dev                                  # http://localhost:3000
 pnpm gen:api                              # regenerate lib/api-types.ts (API must be running)
