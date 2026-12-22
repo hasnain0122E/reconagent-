@@ -39,3 +39,13 @@ class FakeChat(BaseChatModel):
     def sent_text(self) -> str:
         """Everything the model was sent, as one text."""
         return "\n".join(str(message.content) for batch in self.received for message in batch)
+
+
+def tool_answer(name: str, **args: Any) -> AIMessage:
+    """A model answer that calls one tool."""
+    call = {"name": name, "args": args, "id": f"call-{name}-{len(str(args))}"}
+    return AIMessage("", tool_calls=[call], usage_metadata=USAGE)
+
+
+# The Exception Analyst with nothing to say: the exceptions are kept without explanation.
+NO_EXPLANATION = tool_answer("ExceptionAnalysis", items=[])
