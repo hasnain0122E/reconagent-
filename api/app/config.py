@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
     database_url: str = ""
     database_url_direct: str = ""
@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
 
     llm_provider: str = "groq"
-    llm_model_main: str = ""
-    llm_model_small: str = ""
+    llm_model_main: str = "qwen/qwen3.8-27b"  # reads images
+    llm_model_small: str = "openai/gpt-oss-20b"
     groq_api_key: str = ""
 
     langsmith_api_key: str = ""
