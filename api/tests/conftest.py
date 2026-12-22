@@ -41,7 +41,7 @@ get_settings.cache_clear()
 from app.agents import llm  # noqa: E402
 from app.auth.security import create_access_token  # noqa: E402
 from app.db import get_session  # noqa: E402
-from app.graphs import invoice_graph, runtime  # noqa: E402
+from app.graphs import invoice_graph, reconcile_graph, reconcile_runtime, runtime  # noqa: E402
 from app.graphs.checkpointer import open_checkpointer  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
@@ -218,7 +218,7 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
 
 @pytest.fixture
 def background_session(session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """The invoice graph runs with the test's session, so its work is rolled back too.
+    """The graphs run with the test's session, so their work is rolled back too.
 
     Its checkpoints are kept in memory. tests/db/test_checkpoints.py uses Postgres.
     """
@@ -228,9 +228,12 @@ def background_session(session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -
         yield session
 
     monkeypatch.setattr(invoice_graph, "session_scope", scope)
+    monkeypatch.setattr(reconcile_graph, "session_scope", scope)
     runtime.set_graph(invoice_graph.build_graph(InMemorySaver()))
+    reconcile_runtime.set_graph(reconcile_graph.build_graph(InMemorySaver()))
     yield
     runtime.set_graph(None)
+    reconcile_runtime.set_graph(None)
 
 
 @pytest.fixture

@@ -13,17 +13,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import errors
 from app.config import get_settings
 from app.db import get_session
-from app.graphs import runtime
+from app.graphs import reconcile_graph, reconcile_runtime, runtime
 from app.graphs.checkpointer import open_checkpointer
 from app.graphs.invoice_graph import build_graph
 from app.routers import (
     approvals,
     auth,
+    bank,
     emails,
     exceptions,
     invoices,
     payments,
     purchase_orders,
+    reports,
     settings,
     users,
     vendors,
@@ -34,19 +36,28 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """The invoice graph with its checkpoints in Neon, so paused invoices survive a restart."""
+    """The graphs with their checkpoints in Neon, so paused work survives a restart."""
     url = get_settings().database_url_direct
     if not url:
         logger.warning("DATABASE_URL_DIRECT is not set: invoice graph state is kept in memory")
-        runtime.set_graph(build_graph(InMemorySaver()))
+        memory = InMemorySaver()
+        runtime.set_graph(build_graph(memory))
+        reconcile_runtime.set_graph(reconcile_graph.build_graph(memory))
         yield
         return
     async with open_checkpointer(url) as checkpointer:
         runtime.set_graph(build_graph(checkpointer))
-        recovery = asyncio.create_task(runtime.recover())  # does not hold up startup
+        reconcile_runtime.set_graph(reconcile_graph.build_graph(checkpointer))
+        # Neither holds up startup.
+        recovery = [
+            asyncio.create_task(runtime.recover()),
+            asyncio.create_task(reconcile_runtime.recover()),
+        ]
         yield
-        recovery.cancel()
+        for task in recovery:
+            task.cancel()
     runtime.set_graph(None)
+    reconcile_runtime.set_graph(None)
 
 
 app = FastAPI(title="ReconAgent API", lifespan=lifespan)
@@ -61,7 +72,7 @@ app.add_middleware(
 
 errors.install(app)
 ROUTERS = (auth, users, settings, vendors, purchase_orders, invoices, exceptions, emails, approvals)
-for module in (*ROUTERS, payments):
+for module in (*ROUTERS, payments, bank, reports):
     app.include_router(module.router)
 
 

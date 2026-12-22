@@ -31,19 +31,39 @@ A bank statement CSV is matched to approved invoices: code first, AI suggestions
 - `data/seed/bank_sample.csv` built from seeded approved invoices: 1 exact match with reference, 1 date-window match, 1 combined payment for 3 invoices, 1 near-match (off by $3, must NOT auto-match), 1 unknown debit, 1 amount matching two invoices (must be `suggested`, not auto-matched).
 - Add `scripts/seed_demo_invoices.py` that creates some APPROVED_FOR_PAYMENT invoices directly (for demo/testing only).
 
+### Decisions made while building
+- CLAUDE.md rule 8 asks for a person on every bank match; this spec matches exact ones itself. Only a
+  unique exact amount + reference is matched without a person (actor `system`, audited); every other
+  match is `suggested`. Matched invoices become `PAID` through `transition_status()` either way.
+- `find_candidate_invoices` takes "amount ±0 and vendor fuzzy ≥ 80" literally: exactly the line's
+  amount, from a vendor whose name scores ≥ 80 against the counterparty. Lines without any candidate
+  are not sent to the assistant at all, so the sample CSV costs nothing.
+- Every match, from code or AI, passes `payment_match_problem()` (exact sum, one vendor, at most 6,
+  each invoice still approved). Assistant proposals become `suggested` at most; a reason that quotes
+  numbers from nowhere is replaced by code's own (G-06).
+- Confirm/reject (`POST /bank/matches/{txn_id}/…`) is checked in the route for a clear 4xx answer,
+  then resumes the graph, which checks again (G-11). It answers with the updated line.
+- Bank routes and the report are for approvers and managers (the roles table gives "confirm bank
+  matches" to approvers; managers have all reports). A rejected suggestion leaves the line
+  `unmatched` and marked `rejected`; it is not suggested again for that statement.
+- CSV: extra columns are ignored, blank lines skipped, amounts need at most 2 decimals; up to 5,000
+  rows and 2 MB. Row numbers count the header as row 1.
+- `scripts/seed_demo_invoices.py --reset` restores the demo invoices for repeated demos;
+  `--csv` rewrites `data/seed/bank_sample.csv` from the same list.
+
 ## Acceptance criteria
 
-- [ ] Sample CSV → exact one auto-matched; date-window and combined → suggested; near-match and unknown → unmatched; ambiguous → suggested with both candidates shown.
-- [ ] Confirming → invoices `PAID`, audit rows written.
-- [ ] AI never marks anything `matched` directly (test with a fake model that suggests a wrong sum → rejected by code).
-- [ ] Unit tests for subset sum (incl. no-solution and too-many-invoices cases) and CSV validation.
+- [x] Sample CSV → exact one auto-matched; date-window and combined → suggested; near-match and unknown → unmatched; ambiguous → suggested with both candidates shown.
+- [x] Confirming → invoices `PAID`, audit rows written.
+- [x] AI never marks anything `matched` directly (test with a fake model that suggests a wrong sum → rejected by code).
+- [x] Unit tests for subset sum (incl. no-solution and too-many-invoices cases) and CSV validation.
 
 ## Tasks
 
-- [ ] CSV import + validation
-- [ ] reconcile graph (code pass, AI pass, interrupt)
-- [ ] tools find_candidate_invoices, propose_payment_match
-- [ ] confirm/reject routes + report route
-- [ ] /bank page
-- [ ] seed bank sample + demo invoices
-- [ ] tests
+- [x] CSV import + validation
+- [x] reconcile graph (code pass, AI pass, interrupt)
+- [x] tools find_candidate_invoices, propose_payment_match
+- [x] confirm/reject routes + report route
+- [x] /bank page
+- [x] seed bank sample + demo invoices
+- [x] tests
