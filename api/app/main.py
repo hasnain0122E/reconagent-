@@ -20,6 +20,7 @@ from app.routers import (
     approvals,
     auth,
     bank,
+    chat,
     emails,
     exceptions,
     invoices,
@@ -72,7 +73,7 @@ app.add_middleware(
 
 errors.install(app)
 ROUTERS = (auth, users, settings, vendors, purchase_orders, invoices, exceptions, emails, approvals)
-for module in (*ROUTERS, payments, bank, reports):
+for module in (*ROUTERS, payments, bank, reports, chat):
     app.include_router(module.router)
 
 
