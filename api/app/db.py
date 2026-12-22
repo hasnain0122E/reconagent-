@@ -49,3 +49,28 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
     """A session for work outside a request, such as background processing."""
     async with get_sessionmaker()() as session:
         yield session
+
+
+class ReportsNotConfigured(Exception):
+    """No SELECT-only connection is configured, and reports never fall back to the writer."""
+
+
+@lru_cache
+def get_reports_engine() -> AsyncEngine:
+    """G-13: a second engine that logs in as the SELECT-only role reconagent_ro."""
+    url = get_settings().reports_url
+    if not url:
+        raise ReportsNotConfigured("Set REPORTS_DATABASE_URL or REPORTS_DB_PASSWORD")
+    return create_async_engine(url, pool_pre_ping=True, connect_args=CONNECT_ARGS)
+
+
+@asynccontextmanager
+async def reports_scope() -> AsyncIterator[AsyncSession]:
+    """A read-only session for reports and the Insights Agent's tools."""
+    async with AsyncSession(get_reports_engine(), expire_on_commit=False) as session:
+        yield session
+
+
+async def get_reports_session() -> AsyncIterator[AsyncSession]:
+    async with reports_scope() as session:
+        yield session
