@@ -3,9 +3,11 @@
 import asyncio
 import logging
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
+from collections.abc import Awaitable, Callable
 from typing import Any
 
+from fastapi import BackgroundTasks
 from langgraph.errors import GraphRecursionError
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
@@ -17,6 +19,7 @@ RECURSION_LIMIT = 40  # a backstop behind the 15-step cap (G-14)
 
 _graph: CompiledStateGraph | None = None
 _locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+_queued: Counter[str] = Counter()  # runs accepted by an API call that have not finished yet
 
 
 class GraphNotReady(Exception):
@@ -49,7 +52,30 @@ async def pending_action(invoice_id: uuid.UUID) -> dict[str, Any] | None:
 
 async def is_running(invoice_id: uuid.UUID) -> bool:
     """True while a step is in progress or queued; then no new run may start."""
-    return _locks[str(invoice_id)].locked()
+    key = str(invoice_id)
+    return _queued[key] > 0 or _locks[key].locked()
+
+
+def schedule(
+    background: BackgroundTasks,
+    run: Callable[..., Awaitable[None]],
+    invoice_id: uuid.UUID,
+    *args: Any,
+) -> None:
+    """Run after the response is sent. The invoice counts as busy from now on, so a page
+    opened before the run starts already knows to wait for it."""
+    key = str(invoice_id)
+    _queued[key] += 1
+
+    async def task() -> None:
+        try:
+            await run(invoice_id, *args)
+        finally:
+            _queued[key] -= 1
+            if _queued[key] <= 0:
+                del _queued[key]
+
+    background.add_task(task)
 
 
 async def _run(invoice_id: uuid.UUID, payload: Any) -> None:

@@ -59,7 +59,7 @@ async def decide(
         raise Conflict(f"This invoice is not waiting for '{action}'")
     value = {"action": action, "user_id": str(user.id), "reason": reason, "comment": comment}
     await check_human_decision(session, invoice, kind, HumanDecision.from_value(value))
-    background.add_task(runtime.resume_invoice, invoice.id, value)
+    runtime.schedule(background, runtime.resume_invoice, invoice.id, value)
     return kind
 
 
@@ -112,10 +112,10 @@ async def edit_fields(
     await session.commit()
     value = {"action": "fix", "user_id": str(user.id)}
     if resume:
-        background.add_task(runtime.resume_invoice, invoice.id, value)
+        runtime.schedule(background, runtime.resume_invoice, invoice.id, value)
     else:
         uploader = invoice.uploaded_by or user.id
-        background.add_task(runtime.restart_invoice, invoice.id, value, uploader)
+        runtime.schedule(background, runtime.restart_invoice, invoice.id, value, uploader)
 
 
 __all__ = ["Conflict", "DecisionRefused", "decide", "edit_fields", "waiting_for"]

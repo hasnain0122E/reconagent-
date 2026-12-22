@@ -86,7 +86,7 @@ async def upload_invoices(
     await session.commit()
     for invoice in invoices:
         if invoice.status == InvoiceStatus.RECEIVED:
-            background.add_task(runtime.start_invoice, invoice.id, user.id)
+            runtime.schedule(background, runtime.start_invoice, invoice.id, user.id)
     ids = [invoice.id for invoice in invoices]
     return UploadOut(invoice_id=ids[0], invoice_ids=ids)
 
@@ -270,20 +270,20 @@ async def invoice_events(
     invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
 ) -> StreamingResponse:
     """Server-sent events: one per step. The stream ends when the invoice waits or finishes."""
-    invoice = await _invoice(session, invoice_id)
-    current = {"step": "status", "status": invoice.status, "message": ""}
+    invoice_status = (await _invoice(session, invoice_id)).status
+    current = {"step": "status", "status": invoice_status, "message": ""}
     # End the transaction now: a stream can stay open for minutes, and Neon closes
-    # connections that sit idle inside a transaction.
+    # connections that sit idle inside a transaction. (This expires loaded rows.)
     await session.rollback()
     stream = events.subscribe(invoice_id)
     # Already settled before anyone listened: say so and end, instead of waiting for nothing.
-    settled = invoice.status not in WORKING and not await runtime.is_running(invoice_id)
+    settled = invoice_status not in WORKING and not await runtime.is_running(invoice_id)
 
     async def body() -> AsyncIterator[str]:
         yield f"data: {json.dumps(current)}\n\n"
         if settled:
             await stream.aclose()
-            final = {"step": "status", "status": "done", "message": invoice.status}
+            final = {"step": "status", "status": "done", "message": invoice_status}
             yield f"data: {json.dumps(final)}\n\n"
             return
         async for event in stream:
