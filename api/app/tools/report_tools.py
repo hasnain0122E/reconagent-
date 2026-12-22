@@ -9,13 +9,15 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Annotated, Any
 
 from langchain_core.tools import BaseTool, tool
+from pydantic import Field
 from pydantic_core import to_jsonable_python
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import Role
+from app.models.enums import InvoiceStatus, Role
+from app.schemas.matching import ReasonCode
 from app.services import reports
 from app.tools.context import ToolContext
 
@@ -33,6 +35,17 @@ class ReportRun:
     calls: list[dict[str, Any]] = field(default_factory=list)  # the sources the UI shows (R-38)
     last_rows: list[dict[str, Any]] = field(default_factory=list)
     on_call: Callable[[dict[str, Any]], None] | None = None
+
+
+StatusArg = Annotated[
+    InvoiceStatus | None,
+    Field(
+        description="PENDING_APPROVAL = waiting for approval; APPROVED_FOR_PAYMENT = approved, "
+        "not yet paid; EXCEPTION = failed a check; NEEDS_MANUAL = the AI could not read it; "
+        "DISPUTED = vendor asked to correct it; ON_HOLD = vendor blocked"
+    ),
+]
+ReasonArg = Annotated[ReasonCode | None, Field(description="Which check failed")]
 
 
 def _args(**values: Any) -> dict[str, Any]:
@@ -62,13 +75,18 @@ def report_tools(context: ToolContext, run: ReportRun) -> list[BaseTool]:
 
     @tool("query_invoices")
     async def query_invoices(
-        status: str | None = None,
+        status: StatusArg = None,
         vendor: str | None = None,
         date_from: date | None = None,
         date_to: date | None = None,
     ) -> dict[str, Any]:
-        """Invoices, newest first, filtered by status (e.g. PAID, EXCEPTION), part of the vendor
-        name, and invoice date range (YYYY-MM-DD)."""
+        """Invoices, newest first, filtered by status, part of the vendor name, and invoice date
+        range (YYYY-MM-DD). total_rows is how many invoices were found.
+
+        Statuses: RECEIVED and EXTRACTED (just arrived), MATCHED (passed the checks),
+        EXCEPTION (failed a check), NEEDS_MANUAL (AI could not read it), UNKNOWN_VENDOR,
+        PENDING_APPROVAL (waiting for approval), APPROVED_FOR_PAYMENT (approved, not yet paid),
+        PAID, DISPUTED (vendor asked to correct it), REJECTED, ON_HOLD (vendor blocked)."""
         args = _args(status=status, vendor=vendor, date_from=date_from, date_to=date_to)
         async with lock:
             await _start(context, run, "query_invoices", args)
@@ -77,13 +95,15 @@ def report_tools(context: ToolContext, run: ReportRun) -> list[BaseTool]:
 
     @tool("query_exceptions")
     async def query_exceptions(
-        reason: str | None = None,
+        reason: ReasonArg = None,
         vendor: str | None = None,
         date_from: date | None = None,
         date_to: date | None = None,
     ) -> dict[str, Any]:
-        """Failed checks counted per vendor and reason code (e.g. PRICE_VARIANCE,
-        QTY_EXCEEDS_RECEIPT), most first. Dates (YYYY-MM-DD) are when the check failed."""
+        """Failed checks counted per vendor and reason code, most first. Dates (YYYY-MM-DD) are
+        when the check failed. Reason codes: PRICE_VARIANCE, QTY_EXCEEDS_RECEIPT, TOTAL_VARIANCE,
+        UNORDERED_ITEM, PO_EXHAUSTED, MISSING_PO, PO_NOT_FOUND, DUPLICATE, NEAR_DUPLICATE,
+        ARITHMETIC_MISMATCH, UNKNOWN_VENDOR, VENDOR_BLOCKED, LOW_CONFIDENCE."""
         args = _args(reason=reason, vendor=vendor, date_from=date_from, date_to=date_to)
         async with lock:
             await _start(context, run, "query_exceptions", args)

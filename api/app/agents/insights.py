@@ -84,7 +84,7 @@ def check_answer(draft: InsightDraft, context: ToolContext, run: ReportRun) -> I
         return InsightAnswer(answer_text=draft.answer_text, refused=True, sources=sources)
     text = f"{draft.answer_text}\n{_table_text(draft.table)}"
     if missing := ungrounded(text, [*context.results, date_facts(run)]):
-        logger.info("Insights answer not shown, numbers without a source: %s", missing)
+        logger.warning("Insights answer not shown, numbers without a source: %s", missing)
         raw = run.last_rows[:TABLE_ROWS] or None
         return InsightAnswer(answer_text=NOT_VERIFIED, table=raw, sources=sources, grounded=False)
     return InsightAnswer(answer_text=draft.answer_text, table=draft.table, sources=sources)
@@ -123,6 +123,8 @@ async def answer_question(
         draft: InsightDraft | None = state.get("structured_response")
         if draft is not None:
             return check_answer(draft, context, run)
+        last = (state.get("messages") or [None])[-1]
+        logger.warning("Insights gave no structured answer; last message: %.300r", last)
         note = "\n(Answer with the InsightDraft tool.)"
     sources = [SourceRef(**c) for c in run.calls]
     return InsightAnswer(answer_text=NO_ANSWER, sources=sources, grounded=False)

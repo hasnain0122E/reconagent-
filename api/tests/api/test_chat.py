@@ -140,6 +140,19 @@ async def test_g06_period_of_the_query_may_be_named(client, auth, fake_llm):
     assert answer["grounded"] is True and "2026" in answer["answer_text"]
 
 
+async def test_unknown_status_is_refused_by_the_tool_schema(client, auth, fake_llm):
+    model = fake_llm(
+        tool_answer("query_invoices", status="APPROVAL_PENDING"),
+        tool_answer("query_invoices", status="PENDING_APPROVAL"),
+        tool_answer("InsightDraft", answer_text="No invoices are waiting for approval."),
+    )
+    events = await ask(client, auth, "How many invoices are waiting for approval?")
+    assert "'PENDING_APPROVAL'" in model.sent_text and "fix the error" in model.sent_text
+    assert events[-1]["sources"] == [
+        {"tool": "query_invoices", "args": {"status": "PENDING_APPROVAL"}, "rows": 0}
+    ]
+
+
 async def test_g05_no_structured_answer_twice_gives_a_safe_reply(client, auth, fake_llm):
     fake_llm(AIMessage("Just text", usage_metadata=USAGE), AIMessage("Again", usage_metadata=USAGE))
     answer = (await ask(client, auth, "How many invoices are paid?"))[-1]
