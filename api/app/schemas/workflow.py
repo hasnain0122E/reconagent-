@@ -191,6 +191,7 @@ class Accepted(BaseModel):
 class ExceptionQueueItem(BaseModel):
     invoice: InvoiceSummary
     exceptions: list[ExceptionOut]
+    actions: list[ActionOption]
 
 
 class ApprovalQueueItem(BaseModel):

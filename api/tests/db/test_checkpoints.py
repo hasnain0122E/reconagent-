@@ -77,3 +77,14 @@ async def test_run_stopped_between_steps_is_continued_after_restart(session, mon
     assert await runtime.recover() == 1
     assert (await runtime.pending_action(invoice.id))["type"] == "payment_approval"
     assert await runtime.recover() == 0  # a paused invoice is left alone
+
+
+async def test_live_events_end_at_once_for_a_settled_invoice(session, client, auth):
+    invoice = await invoice_for_po(session, uploaded_by=CLERK, status=InvoiceStatus.NEEDS_MANUAL)
+    response = await client.get(f"/invoices/{invoice.id}/events", headers=auth("clerk"))
+    lines = [line for line in response.text.splitlines() if line.startswith("data: ")]
+    assert lines == [
+        'data: {"step": "status", "status": "NEEDS_MANUAL", "message": ""}',
+        'data: {"step": "status", "status": "done", "message": "NEEDS_MANUAL"}',
+    ]
+    assert not events._subscribers

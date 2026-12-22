@@ -208,3 +208,5 @@ async def test_exception_queue_lists_urgent_first(client, auth, session, fake_ll
     assert ids.index(str(urgent.id)) < ids.index(str(later.id))
     reasons = {e["reason_code"] for e in queue[ids.index(str(later.id))]["exceptions"]}
     assert "PRICE_VARIANCE" in reasons
+    assert options(queue[0])["dispute"] == (True, None)
+    assert options(queue[0])["accept"] == (False, "Your role cannot do this")  # manager only

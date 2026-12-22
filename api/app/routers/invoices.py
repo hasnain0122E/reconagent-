@@ -250,6 +250,10 @@ async def decide(
     return Accepted(waiting_for=kind)
 
 
+# Statuses of an invoice the graph has not finished or paused yet.
+WORKING = (InvoiceStatus.RECEIVED, InvoiceStatus.EXTRACTED, InvoiceStatus.MATCHED)
+
+
 @router.get("/{invoice_id}/events", response_class=StreamingResponse)
 async def invoice_events(
     invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
@@ -258,9 +262,16 @@ async def invoice_events(
     invoice = await _invoice(session, invoice_id)
     current = {"step": "status", "status": invoice.status, "message": ""}
     stream = events.subscribe(invoice_id)
+    # Already settled before anyone listened: say so and end, instead of waiting for nothing.
+    settled = invoice.status not in WORKING and not await runtime.is_running(invoice_id)
 
     async def body() -> AsyncIterator[str]:
         yield f"data: {json.dumps(current)}\n\n"
+        if settled:
+            await stream.aclose()
+            final = {"step": "status", "status": "done", "message": invoice.status}
+            yield f"data: {json.dumps(final)}\n\n"
+            return
         async for event in stream:
             yield ": keep-alive\n\n" if event is None else f"data: {json.dumps(event)}\n\n"
 

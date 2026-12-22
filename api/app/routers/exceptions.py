@@ -4,16 +4,18 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from app.auth.deps import CurrentUser, SessionDep
+from app.graphs import runtime
 from app.models import Invoice, InvoiceException, Vendor
 from app.models.enums import InvoiceStatus
 from app.schemas.workflow import ExceptionOut, ExceptionQueueItem, summary
+from app.services.workflow import action_options
 
 router = APIRouter(prefix="/exceptions", tags=["exceptions"])
 
 
 @router.get("/queue")
 async def exception_queue(
-    _: CurrentUser,
+    user: CurrentUser,
     session: SessionDep,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ) -> list[ExceptionQueueItem]:
@@ -38,12 +40,17 @@ async def exception_queue(
     by_invoice: dict[object, list[ExceptionOut]] = {}
     for row in open_rows:
         by_invoice.setdefault(row.invoice_id, []).append(ExceptionOut.model_validate(row))
-    return [
-        ExceptionQueueItem(
-            invoice=summary(invoice, name), exceptions=by_invoice.get(invoice.id, [])
+    items = []
+    for invoice, name in rows:
+        pending = await runtime.pending_action(invoice.id)
+        items.append(
+            ExceptionQueueItem(
+                invoice=summary(invoice, name),
+                exceptions=by_invoice.get(invoice.id, []),
+                actions=await action_options(session, invoice, user, pending),
+            )
         )
-        for invoice, name in rows
-    ]
+    return items
 
 
 @router.get("")
