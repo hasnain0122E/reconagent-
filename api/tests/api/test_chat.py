@@ -153,6 +153,25 @@ async def test_unknown_status_is_refused_by_the_tool_schema(client, auth, fake_l
     ]
 
 
+async def test_r37_every_report_tool_runs_and_is_a_source(client, auth, session, fake_llm):
+    fake_llm(
+        tool_answer("aging_report"),
+        tool_answer("vendor_stats", months=2),
+        tool_answer("cost_report", month="2026-12"),
+        tool_answer("cost_report", month="December"),
+        tool_answer("InsightDraft", answer_text="Here are the reports."),
+    )
+    answer = (await ask(client, auth, "Give me aging, vendors and AI cost"))[-1]
+    assert [source["tool"] for source in answer["sources"]] == [
+        "aging_report",
+        "vendor_stats",
+        "cost_report",
+    ]
+    assert answer["sources"][0]["rows"] == 4  # the four aging buckets
+    audited = await session.scalars(select(AuditLog.action).where(AuditLog.entity == "tool"))
+    assert audited.all().count("tool.call") == 4  # the bad month is audited too, then refused
+
+
 async def test_g05_no_structured_answer_twice_gives_a_safe_reply(client, auth, fake_llm):
     fake_llm(AIMessage("Just text", usage_metadata=USAGE), AIMessage("Again", usage_metadata=USAGE))
     answer = (await ask(client, auth, "How many invoices are paid?"))[-1]
