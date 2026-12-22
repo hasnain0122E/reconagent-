@@ -41,6 +41,12 @@ class InvoiceSummary(Row):
     created_at: datetime
 
 
+def summary(invoice: Any, vendor_name: str | None) -> InvoiceSummary:
+    """The list view of an invoice, with the vendor's name from the vendor table when known."""
+    data = InvoiceSummary.model_validate(invoice).model_dump()
+    return InvoiceSummary(**data | {"vendor_name": vendor_name or invoice.vendor_name})
+
+
 class InvoicePage(BaseModel):
     items: list[InvoiceSummary]
     total: int
@@ -105,6 +111,14 @@ class AuditOut(Row):
     created_at: datetime
 
 
+class ActionOption(BaseModel):
+    """One thing the current user could do now. `reason` says why not, for a disabled button."""
+
+    action: str
+    allowed: bool
+    reason: str | None = None
+
+
 class InvoiceDetail(InvoiceSummary):
     vendor_tax_id: str | None
     po_number: str | None
@@ -123,6 +137,7 @@ class InvoiceDetail(InvoiceSummary):
     approvals: list[ApprovalOut] = []
     audit: list[AuditOut] = []
     pending_action: dict[str, Any] | None = None
+    actions: list[ActionOption] = []
 
 
 class LineIn(BaseModel):
@@ -171,3 +186,15 @@ class EmailEdit(BaseModel):
 class Accepted(BaseModel):
     status: Literal["accepted"] = "accepted"
     waiting_for: str | None = None
+
+
+class ExceptionQueueItem(BaseModel):
+    invoice: InvoiceSummary
+    exceptions: list[ExceptionOut]
+
+
+class ApprovalQueueItem(BaseModel):
+    invoice: InvoiceSummary
+    allowed: bool
+    reason: str | None
+    approvals: int

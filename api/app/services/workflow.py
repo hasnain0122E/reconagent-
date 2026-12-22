@@ -7,13 +7,21 @@ from fastapi import BackgroundTasks
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domain.decisions import ACTIONS
+from app.domain.decisions import ACTIONS, MIN_REASON_LENGTH, STAFF, check_decision
 from app.graphs import runtime
 from app.models import Invoice, InvoiceLine, User
 from app.models.enums import ActorType, InvoiceStatus
-from app.schemas.workflow import EDITABLE_FIELDS, FieldsIn
+from app.schemas.workflow import EDITABLE_FIELDS, ActionOption, FieldsIn
 from app.services import audit
-from app.services.decisions import DecisionRefused, HumanDecision, check_human_decision
+from app.services.decisions import (
+    DecisionRefused,
+    HumanDecision,
+    approval_verdict,
+    check_human_decision,
+    latest_reason_codes,
+)
+from app.services.emails import sent_count
+from app.services.settings import get_rule_settings
 
 # A finished run whose data a person changes is checked again from the start of the checks.
 RESTARTABLE = (
@@ -111,3 +119,44 @@ async def edit_fields(
 
 
 __all__ = ["Conflict", "DecisionRefused", "decide", "edit_fields", "waiting_for"]
+
+
+async def action_options(
+    session: AsyncSession, invoice: Invoice, user: User, pending: dict[str, Any] | None
+) -> list[ActionOption]:
+    """What this user could do now, with the same checks the decision route runs (G-11).
+
+    The written reason for `accept` is asked for in the dialog, so it is not checked here.
+    """
+    options = [_edit_option(invoice, user, pending)]
+    if pending is None:
+        return options
+    waiting = pending["type"]
+    settings = await get_rule_settings(session)
+    reason_codes = await latest_reason_codes(session, invoice.id)
+    emails = await sent_count(session, invoice.id)
+    for action in ACTIONS.get(waiting, {}):
+        problem = check_decision(
+            waiting,
+            action,
+            user.role,
+            reason_codes,
+            "x" * MIN_REASON_LENGTH,
+            emails,
+            settings.max_dispute_emails,
+        )
+        if problem is None and waiting == "payment_approval" and action == "approve":
+            verdict = await approval_verdict(session, invoice, user)
+            problem = None if verdict.allowed else verdict.reason
+        options.append(ActionOption(action=action, allowed=problem is None, reason=problem))
+    return options
+
+
+def _edit_option(invoice: Invoice, user: User, pending: dict[str, Any] | None) -> ActionOption:
+    if user.role not in STAFF:
+        return ActionOption(action="edit_fields", allowed=False, reason="Your role cannot do this")
+    waiting = pending["type"] if pending else None
+    if waiting == "exception_decision" or (waiting is None and invoice.status in RESTARTABLE):
+        return ActionOption(action="edit_fields", allowed=True)
+    reason = f"An invoice in status {invoice.status} cannot be edited now"
+    return ActionOption(action="edit_fields", allowed=False, reason=reason)

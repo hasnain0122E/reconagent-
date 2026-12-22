@@ -10,12 +10,14 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import errors
 from app.config import get_settings
 from app.db import get_session
 from app.graphs import runtime
 from app.graphs.checkpointer import open_checkpointer
 from app.graphs.invoice_graph import build_graph
 from app.routers import (
+    approvals,
     auth,
     emails,
     exceptions,
@@ -23,6 +25,7 @@ from app.routers import (
     payments,
     purchase_orders,
     settings,
+    users,
     vendors,
 )
 
@@ -56,7 +59,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (auth, settings, vendors, purchase_orders, invoices, exceptions, emails, payments):
+errors.install(app)
+ROUTERS = (auth, users, settings, vendors, purchase_orders, invoices, exceptions, emails, approvals)
+for module in (*ROUTERS, payments):
     app.include_router(module.router)
 
 

@@ -45,9 +45,9 @@ from app.schemas.workflow import (
     FieldsIn,
     InvoiceDetail,
     InvoicePage,
-    InvoiceSummary,
     LineOut,
     MatchOut,
+    summary,
 )
 from app.services import workflow
 from app.services.decisions import DecisionRefused
@@ -108,11 +108,6 @@ async def get_invoice_file(invoice_id: uuid.UUID, _: CurrentUser, session: Sessi
     )
 
 
-def _summary(invoice: Invoice, vendor_name: str | None) -> dict:
-    data = InvoiceSummary.model_validate(invoice).model_dump()
-    return data | {"vendor_name": vendor_name or invoice.vendor_name}
-
-
 @router.get("")
 async def list_invoices(
     _: CurrentUser,
@@ -145,7 +140,7 @@ async def list_invoices(
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
-    items = [InvoiceSummary.model_validate(_summary(inv, name)) for inv, name in rows]
+    items = [summary(inv, name) for inv, name in rows]
     return InvoicePage(items=items, total=total or 0, page=page, page_size=page_size)
 
 
@@ -163,7 +158,9 @@ async def _all[T](session: SessionDep, model: type[T], invoice_id: uuid.UUID, or
 
 
 @router.get("/{invoice_id}")
-async def get_invoice(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep) -> InvoiceDetail:
+async def get_invoice(
+    invoice_id: uuid.UUID, user: CurrentUser, session: SessionDep
+) -> InvoiceDetail:
     invoice = await _invoice(session, invoice_id)
     vendor_name = None
     if invoice.vendor_id:
@@ -186,7 +183,7 @@ async def get_invoice(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
     except runtime.GraphNotReady:
         pending = None
     base = InvoiceDetail.model_validate(invoice, from_attributes=True).model_dump(
-        exclude={"lines", "match_result", "exceptions", "emails", "approvals", "audit"}
+        exclude={"lines", "match_result", "exceptions", "emails", "approvals", "audit", "actions"}
     )
     return InvoiceDetail(
         **base | {"vendor_name": vendor_name or invoice.vendor_name, "pending_action": pending},
@@ -207,6 +204,7 @@ async def get_invoice(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
             for row in await _all(session, Approval, invoice_id, Approval.created_at)
         ],
         audit=[AuditOut.model_validate(row) for row in audit_rows],
+        actions=await workflow.action_options(session, invoice, user, pending),
     )
 
 
