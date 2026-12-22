@@ -28,7 +28,8 @@ export function InvoiceView({ id }: { id: string }) {
     // While the graph works on it, look again every few seconds.
     refetchInterval: (query) => {
       const data = query.state.data;
-      return data && !data.pending_action && WORKING.has(data.status) ? 2500 : false;
+      if (!data) return false;
+      return data.processing || (!data.pending_action && WORKING.has(data.status)) ? 2500 : false;
     },
   });
 

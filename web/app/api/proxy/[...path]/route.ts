@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { API_URL, TOKEN_COOKIE } from "@/lib/config";
+import { upstreamFetch } from "@/lib/upstream";
 
 const REQUEST_HEADERS = ["content-type", "accept", "last-event-id"];
 const RESPONSE_HEADERS = ["content-type", "content-disposition", "cache-control"];
@@ -33,7 +34,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/proxy/[...p
   };
   let upstream: Response;
   try {
-    upstream = await fetch(url, init);
+    upstream = await upstreamFetch(url, init);
   } catch {
     return NextResponse.json(
       { code: "unavailable", message: "The API cannot be reached" },

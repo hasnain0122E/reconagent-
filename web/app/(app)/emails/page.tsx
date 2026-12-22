@@ -27,6 +27,7 @@ function Editor({ email }: { email: Email }) {
     queryKey: ["invoice", email.invoice_id],
     queryFn: async () =>
       must(await api.GET("/invoices/{invoice_id}", { params: { path: { invoice_id: email.invoice_id } } })),
+    refetchInterval: (query) => (query.state.data?.processing ? 2500 : false),
   });
   const pending = invoice?.pending_action as { type?: string; draft_id?: string } | null | undefined;
   const waitingHere = pending?.type === "email_approval" && pending.draft_id === email.id;
@@ -62,7 +63,7 @@ function Editor({ email }: { email: Email }) {
       <p className="text-sm text-muted-foreground">
         To <span className="font-medium text-foreground">{email.to_email}</span> ·{" "}
         <Link href={`/invoices/${email.invoice_id}`} className="underline">
-          invoice
+          Open invoice
         </Link>{" "}
         · {words(email.status)}
         {email.sent_at && ` ${moment(email.sent_at)}`}
