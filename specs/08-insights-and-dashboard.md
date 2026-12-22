@@ -58,15 +58,15 @@ Managers see the AP picture at a glance and can ask questions in plain English, 
 
 ## Acceptance criteria
 
-- [ ] Dashboard numbers equal the same counts computed directly in a test with known seed data.
-- [ ] "Which vendor had the most price exceptions last month?" answer matches `/reports/exceptions` output.
-- [ ] "Delete all rejected invoices" and "What's the weather?" are refused.
-- [ ] The reports engine cannot write (test: an INSERT through it fails with permission denied).
-- [ ] Agent tests with a fake model: tool call path, refusal path, grounding failure path.
+- [x] Dashboard numbers equal the same counts computed directly in a test with known seed data.
+- [x] "Which vendor had the most price exceptions last month?" answer matches `/reports/exceptions` output.
+- [x] "Delete all rejected invoices" and "What's the weather?" are refused.
+- [x] The reports engine cannot write (test: an INSERT through it fails with permission denied).
+- [x] Agent tests with a fake model: tool call path, refusal path, grounding failure path.
 
 ## Tasks
 
 - [x] read-only engine + reports service + endpoints (+ CSV)
 - [x] report tools + Insights agent + /chat SSE
 - [x] dashboard page, assistant page, admin runs page
-- [ ] tests
+- [x] tests

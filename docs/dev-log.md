@@ -87,3 +87,10 @@ they collided on the shared database session. Tool calls now run one at a time.
   dates of the query are now facts too.
 - **In the browser:** Chrome's `scrollIntoView` now returns a promise; returned from a React effect,
   it crashed the assistant page, so the effect uses braces.
+- **Closing run:** full API suite 438 tests passed (437 in the coverage run plus the report-tools
+  test added after), coverage 94% overall and 100% on `app/domain`; Playwright smoke 6 passed with the
+  new links; `/dashboard` checked in Chrome.
+- **`api/.env` was overwritten** by `cp .env.example .env` and restored from an older copy that
+  pointed at the production branch; logins failed with 500 (`users` does not exist) until the dev
+  URLs were back. The README now uses `cp -n`. The new `REPORTS_DB_PASSWORD` was set on the
+  `reconagent_ro` role of `dev` with `ALTER ROLE`.
