@@ -6,18 +6,17 @@ sent only after the grounding check (G-06), so nothing unverified is ever shown.
 """
 
 import asyncio
-import json
 import logging
 import uuid
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import BaseMessage, HumanMessage
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, RootModel
 
 from app.agents.insights import InsightAnswer, answer_question, remember
 from app.agents.llm import AIUnavailable
@@ -41,8 +40,30 @@ class ChatIn(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_QUESTION)
 
 
+class StatusEvent(BaseModel):
+    type: Literal["status", "error"]
+    message: str
+
+
+class ToolEvent(BaseModel):
+    type: Literal["tool"]
+    tool: str
+    args: dict[str, Any] = {}
+
+
+class AnswerEvent(InsightAnswer):
+    type: Literal["answer"]
+
+
+class ChatEvent(
+    RootModel[Annotated[StatusEvent | ToolEvent | AnswerEvent, Field(discriminator="type")]]
+):
+    """One server-sent event of POST /chat (each `data:` line is one of these)."""
+
+
 def _event(data: dict[str, Any]) -> str:
-    return f"data: {json.dumps(data, default=str)}\n\n"
+    event = ChatEvent.model_validate(data)
+    return f"data: {event.model_dump_json()}\n\n"
 
 
 async def _log_refusal(user_id: uuid.UUID, question: str, why: str) -> None:
@@ -82,7 +103,10 @@ async def _answer(
         await queue.put(None)
 
 
-@router.post("/chat", response_class=StreamingResponse)
+STREAM = {200: {"model": ChatEvent, "description": "Server-sent events, one ChatEvent each"}}
+
+
+@router.post("/chat", response_class=StreamingResponse, responses=STREAM)
 async def chat(body: ChatIn, user: Manager, session: SessionDep) -> StreamingResponse:
     """G-04: write requests are refused before any model call; the agent refuses off-topic."""
     user_id, role, question = user.id, Role(user.role), body.message.strip()

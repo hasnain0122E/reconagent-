@@ -130,6 +130,16 @@ async def test_g06_number_from_nowhere_is_not_shown(client, auth, fake_llm):
     ]
 
 
+async def test_g06_period_of_the_query_may_be_named(client, auth, fake_llm):
+    """Years and days of the dates the tool was asked for are facts; other numbers are not."""
+    fake_llm(
+        tool_answer("query_exceptions", **NOVEMBER),
+        tool_answer("InsightDraft", answer_text="No price exceptions from 1 to 30 November 2026."),
+    )
+    answer = (await ask(client, auth, QUESTION))[-1]
+    assert answer["grounded"] is True and "2026" in answer["answer_text"]
+
+
 async def test_g05_no_structured_answer_twice_gives_a_safe_reply(client, auth, fake_llm):
     fake_llm(AIMessage("Just text", usage_metadata=USAGE), AIMessage("Again", usage_metadata=USAGE))
     answer = (await ask(client, auth, "How many invoices are paid?"))[-1]

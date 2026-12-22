@@ -87,6 +87,17 @@ def build_model(tier: Tier) -> BaseChatModel:
     )
 
 
+def with_max_tokens(model: BaseChatModel, max_tokens: int) -> BaseChatModel:
+    """A copy that may write at most this many tokens. Models without the setting are unchanged.
+
+    Groq refuses a request outright when its max_tokens is above the output tokens left in the
+    minute (OTPM), instead of waiting; short answers keep the cap under that limit.
+    """
+    if getattr(model, "max_tokens", None) is None:
+        return model
+    return model.model_copy(update={"max_tokens": max_tokens})
+
+
 def _month_start(now: datetime) -> datetime:
     return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 

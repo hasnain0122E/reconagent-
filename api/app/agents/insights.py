@@ -6,6 +6,7 @@ answer" plus the raw rows of the last tool (G-06).
 """
 
 import json
+import logging
 from datetime import date
 from typing import Any
 
@@ -16,7 +17,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.llm import TokenBudget, agent_run, load_prompt
+from app.agents.llm import TokenBudget, agent_run, load_prompt, with_max_tokens
 from app.guardrails.grounding import ungrounded
 from app.tools.context import LoopDetected, ToolContext
 from app.tools.report_tools import AGENT, ReportRun, report_tools
@@ -24,11 +25,13 @@ from app.tools.report_tools import AGENT, ReportRun, report_tools
 MAX_TOOL_CALLS = 4  # G-14
 MAX_MODEL_CALLS = 8
 MAX_ATTEMPTS = 2  # G-05: retry once
+MAX_OUTPUT_TOKENS = 1_000  # a short answer and at most 20 rows; fits Groq's per-minute output limit
 TABLE_ROWS = 20
 NOT_VERIFIED = "I couldn't verify that answer. Here is the data the report tools returned."
 NO_ANSWER = "I couldn't answer that. Try asking about invoices, exceptions, vendors or aging."
 
 Cell = str | int | float | bool | None
+logger = logging.getLogger(__name__)
 
 
 class InsightDraft(BaseModel):
@@ -61,13 +64,27 @@ def _table_text(table: list[dict[str, Any]] | None) -> str:
     return json.dumps(table or [], default=str)
 
 
+def date_facts(run: ReportRun) -> str:
+    """Year, month and day of today and of every date the tools were asked for, so an answer can
+    say "November 2026" for a query from 2026-11-01. They are shown in Sources too."""
+    days = [run.today]
+    for call in run.calls:
+        for value in call["args"].values():
+            try:
+                days.append(date.fromisoformat(str(value)))
+            except ValueError:
+                continue
+    return " ".join(f"{day.year} {day.month} {day.day}" for day in days)
+
+
 def check_answer(draft: InsightDraft, context: ToolContext, run: ReportRun) -> InsightAnswer:
     """G-06 on the text and the table. A refusal has no numbers to check."""
     sources = [SourceRef(**call) for call in run.calls]
     if draft.refused:
         return InsightAnswer(answer_text=draft.answer_text, refused=True, sources=sources)
     text = f"{draft.answer_text}\n{_table_text(draft.table)}"
-    if ungrounded(text, context.results):
+    if missing := ungrounded(text, [*context.results, date_facts(run)]):
+        logger.info("Insights answer not shown, numbers without a source: %s", missing)
         raw = run.last_rows[:TABLE_ROWS] or None
         return InsightAnswer(answer_text=NOT_VERIFIED, table=raw, sources=sources, grounded=False)
     return InsightAnswer(answer_text=draft.answer_text, table=draft.table, sources=sources)
@@ -88,7 +105,7 @@ async def answer_question(
         context.calls.clear()
         async with agent_run(session, AGENT, "main", budget, graph="chat") as call:
             agent = create_agent(
-                call.model,
+                with_max_tokens(call.model, MAX_OUTPUT_TOKENS),
                 report_tools(context, run),
                 system_prompt=prompt,
                 response_format=ToolStrategy(InsightDraft),
