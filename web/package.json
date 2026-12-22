@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "gen:api": "openapi-typescript http://localhost:8000/openapi.json -o lib/api-types.ts"
+    "gen:api": "openapi-typescript http://localhost:8000/openapi.json -o lib/api-types.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
