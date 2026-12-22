@@ -318,6 +318,9 @@ async def test_unknown_vendor_is_fixed_and_checked_again(session, client, auth):
 
 
 async def test_sd1_and_r29_approval_limits(session, decide):
+    mine = await checked(session, "PO-1005")  # uploaded by the clerk
+    assert mine.status == InvoiceStatus.PENDING_APPROVAL
+    assert (await decide(mine, "clerk", "approve")).status_code == 403
     own = await checked(session, uploaded_by=user_id("approver"))
     assert (await decide(own, "clerk", "approve")).status_code == 403
     response = await decide(own, "approver", "approve")
