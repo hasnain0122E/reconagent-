@@ -2,17 +2,21 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import { ApiError, type Me, serverApi } from "./api";
-import { TOKEN_COOKIE } from "./config";
+import { type Me, toApiError } from "./api";
+import { API_URL, TOKEN_COOKIE } from "./config";
 
-/** The logged-in user, or null when there is no valid session. */
+/**
+ * The logged-in user, or null when there is no valid session.
+ * A plain fetch: openapi-fetch makes a random request id, which Next forbids while prerendering.
+ */
 export async function currentUser(): Promise<Me | null> {
   const token = (await cookies()).get(TOKEN_COOKIE)?.value;
   if (!token) return null;
-  try {
-    return (await serverApi(token).GET("/auth/me")).data ?? null;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return null;
-    throw error;
-  }
+  const response = await fetch(`${API_URL}/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (response.status === 401) return null;
+  if (!response.ok) throw await toApiError(response);
+  return (await response.json()) as Me;
 }

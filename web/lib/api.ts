@@ -1,7 +1,6 @@
 import createClient, { type Middleware } from "openapi-fetch";
 
 import type { components, paths } from "./api-types";
-import { API_URL } from "./config";
 
 export type Schemas = components["schemas"];
 export type InvoiceSummary = Schemas["InvoiceSummary"];
@@ -57,17 +56,6 @@ const throwOnError: Middleware = {
 /** Browser client. Calls go through /api/proxy, which adds the token from the cookie. */
 export const api = createClient<paths>({ baseUrl: "/api/proxy" });
 api.use(throwOnError);
-
-/** Server client for server components and route handlers. */
-export function serverApi(token: string) {
-  const client = createClient<paths>({
-    baseUrl: API_URL,
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  client.use(throwOnError);
-  return client;
-}
 
 /** The data of a call that did not throw. */
 export function must<T>(result: { data?: T }): T {
