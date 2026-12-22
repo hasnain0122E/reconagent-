@@ -85,8 +85,7 @@ def code_reason(candidate: Candidate, invoices: dict[uuid.UUID, PayableInvoice])
     if candidate.kind == MatchKind.DATE_WINDOW:
         return "Same amount, paid close to the invoice's approval or due date"
     total = sum((i.total for i in chosen), Decimal(0))
-    numbers = ", ".join(i.invoice_number for i in chosen)
-    return f"{len(chosen)} invoices of one vendor add up to exactly {_money(total)}: {numbers}"
+    return f"{len(chosen)} invoices of one vendor add up to exactly {_money(total)}"
 
 
 def _option(candidate: Candidate, invoices: dict[uuid.UUID, PayableInvoice]) -> dict[str, Any]:
