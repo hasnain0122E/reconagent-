@@ -40,15 +40,17 @@ async def test_t13_paused_invoice_resumes_after_restart(session, database_url):
 
 async def test_live_events_end_when_the_invoice_waits(session, client, auth):
     invoice = await invoice_for_po(session, uploaded_by=CLERK)
+    await session.commit()  # the stream ends its own transaction; keep the invoice
+    invoice_id = invoice.id  # the stream's rollback expires loaded objects
 
     async def run_later() -> None:
         # Start once the client listens. Polling is fine here: no event exists for it.
-        while invoice.id not in events._subscribers:  # noqa: ASYNC110
+        while invoice_id not in events._subscribers:  # noqa: ASYNC110
             await asyncio.sleep(0.05)
-        await runtime.restart_invoice(invoice.id, {"action": "fix", "user_id": str(CLERK)}, CLERK)
+        await runtime.restart_invoice(invoice_id, {"action": "fix", "user_id": str(CLERK)}, CLERK)
 
     task = asyncio.create_task(run_later())
-    response = await client.get(f"/invoices/{invoice.id}/events", headers=auth("clerk"))
+    response = await client.get(f"/invoices/{invoice_id}/events", headers=auth("clerk"))
     await task
     lines = [line for line in response.text.splitlines() if line.startswith("data: ")]
     assert lines[0] == 'data: {"step": "status", "status": "EXTRACTED", "message": ""}'
