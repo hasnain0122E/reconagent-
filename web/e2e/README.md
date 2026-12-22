@@ -21,6 +21,7 @@ cd api && uv run python -m scripts.make_demo_invoices ../web/e2e/.demo
 cd ../web && E2E_DEMO_DIR=e2e/.demo pnpm test:e2e demo
 ```
 
+`E2E_DEMO_UPLOADED=1` continues a demo whose two invoices were already uploaded.
 `E2E_CHANNEL=chrome` uses an installed Google Chrome instead of downloading Playwright's Chromium.
 `E2E_BASE_URL` (default `http://localhost:3000`) and `E2E_PASSWORD` (default: the demo password
 from the README) can be changed with environment variables.

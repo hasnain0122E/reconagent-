@@ -21,17 +21,20 @@ test("clerk uploads, disputes; approver sends and approves; manager exports", as
 
   // 1. The clerk uploads a clean and a bad invoice.
   await login(page, "clerk");
-  await page.goto("/upload");
-  await page.getByTestId("upload-input").setInputFiles([demo.clean.file, demo.bad.file]);
-  // Each row ends with "Now: <status or step>" once the invoice waits for a person.
-  await expect(page.getByTestId("upload-state").filter({ hasText: /^Now:/ })).toHaveCount(2, {
-    timeout: 12 * 60_000,
-  });
+  if (!process.env.E2E_DEMO_UPLOADED) {
+    // E2E_DEMO_UPLOADED=1 continues a run whose two invoices were already uploaded.
+    await page.goto("/upload");
+    await page.getByTestId("upload-input").setInputFiles([demo.clean.file, demo.bad.file]);
+    // Each row ends with "Now: <status or step>" once the invoice waits for a person.
+    await expect(page.getByTestId("upload-state").filter({ hasText: /^Now:/ })).toHaveCount(2, {
+      timeout: 12 * 60_000,
+    });
+  }
 
   // 2. The bad one is in the exception queue with an AI explanation; the clerk disputes it.
   await page.goto("/exceptions");
   const card = page.locator("li", { hasText: demo.bad.number });
-  await expect(card.getByText("Price variance").first()).toBeVisible();
+  await expect(card.getByText("Price variance").first()).toBeVisible({ timeout: 90_000 });
   await expect(card.getByText("AI", { exact: true }).first()).toBeVisible();
   await expect(card.getByRole("button", { name: "Accept" })).toBeDisabled(); // managers only
   await card.getByRole("button", { name: "Dispute with vendor" }).click();
@@ -48,7 +51,7 @@ test("clerk uploads, disputes; approver sends and approves; manager exports", as
   await draft.click();
   await page.getByRole("button", { name: "Approve and send" }).click();
   await expect(page.getByText("Approved: the email is being sent")).toBeVisible();
-  await page.getByRole("link", { name: "invoice" }).click();
+  await page.getByRole("link", { name: "Open invoice", exact: true }).click();
   await expect(page.locator("[data-status]").first()).toHaveAttribute("data-status", "DISPUTED", {
     timeout: 3 * 60_000,
   });
