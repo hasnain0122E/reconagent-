@@ -17,6 +17,7 @@ import psycopg
 import pytest
 from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
+from langgraph.checkpoint.memory import InMemorySaver
 from psycopg import sql
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_engine
@@ -40,9 +41,11 @@ get_settings.cache_clear()
 from app.agents import llm  # noqa: E402
 from app.auth.security import create_access_token  # noqa: E402
 from app.db import get_session  # noqa: E402
+from app.graphs import invoice_graph, runtime  # noqa: E402
+from app.graphs.checkpointer import open_checkpointer  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
-from app.services import pipeline  # noqa: E402
+from app.services import mailer  # noqa: E402
 from scripts.seed import SEED_DIR, seed, seed_id  # noqa: E402
 from tests.fake_llm import FakeChat  # noqa: E402
 
@@ -107,10 +110,11 @@ def alembic_config(url: URL) -> Config:
 
 def _template_name() -> str:
     """Changes whenever a migration, the seed code, the seed data or the role password does."""
-    digest = hashlib.sha256(b"v2" + os.environ["REPORTS_DB_PASSWORD"].encode())
+    digest = hashlib.sha256(b"v3" + os.environ["REPORTS_DB_PASSWORD"].encode())
     sources = [
         *sorted((API_DIR / "alembic" / "versions").glob("*.py")),
         API_DIR / "scripts" / "seed.py",
+        API_DIR / "app" / "graphs" / "checkpointer.py",
         *sorted(SEED_DIR.glob("*.csv")),
     ]
     for path in sources:
@@ -124,6 +128,10 @@ async def _seed_database(url: URL) -> None:
         await seed(session)
         await session.commit()
     await engine.dispose()
+    # The checkpoint tables too: their setup builds indexes CONCURRENTLY, which would wait
+    # forever for the open transaction of a running test.
+    async with open_checkpointer(to_text(url)):
+        pass
 
 
 def ensure_template(conn: psycopg.Connection) -> str:
@@ -180,6 +188,9 @@ async def _connection(database_url: URL) -> AsyncIterator[AsyncConnection]:
     """One connection for the whole run: opening one to Neon is slow."""
     engine = create_async_engine(database_url, poolclass=NullPool)
     async with engine.connect() as connection:
+        # Each test is one long transaction that is rolled back; Neon must not end it for idling.
+        await connection.exec_driver_sql("SET idle_in_transaction_session_timeout = 0")
+        await connection.commit()
         yield connection
     await engine.dispose()
 
@@ -206,14 +217,32 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
 
 
 @pytest.fixture
-def background_session(session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Background processing uses the test's session, so its work is rolled back too."""
+def background_session(session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """The invoice graph runs with the test's session, so its work is rolled back too.
+
+    Its checkpoints are kept in memory. tests/db/test_checkpoints.py uses Postgres.
+    """
 
     @asynccontextmanager
     async def scope() -> AsyncIterator[AsyncSession]:
         yield session
 
-    monkeypatch.setattr(pipeline, "session_scope", scope)
+    monkeypatch.setattr(invoice_graph, "session_scope", scope)
+    runtime.set_graph(invoice_graph.build_graph(InMemorySaver()))
+    yield
+    runtime.set_graph(None)
+
+
+@pytest.fixture
+def sent_mail(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
+    """Emails that would have gone to Mailtrap."""
+    outbox: list[dict[str, str]] = []
+
+    async def send(to: str, subject: str, body: str, message_id: str) -> None:
+        outbox.append({"to": to, "subject": subject, "body": body, "message_id": message_id})
+
+    monkeypatch.setattr(mailer, "send", send)
+    return outbox
 
 
 @pytest.fixture
