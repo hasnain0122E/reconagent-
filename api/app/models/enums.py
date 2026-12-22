@@ -47,6 +47,7 @@ class EmailStatus(StrEnum):
     APPROVED = "approved"
     SENT = "sent"
     BLOCKED = "blocked"
+    DISCARDED = "discarded"
 
 
 class ApprovalDecision(StrEnum):

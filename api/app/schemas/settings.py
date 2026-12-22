@@ -27,6 +27,7 @@ class RuleSettings(BaseModel):
     near_dup_days: Days = 7  # R-13
     bank_date_window_days: Days = 5  # R-32
     unpaid_alert_days: Days = 10  # R-34
+    max_dispute_emails: Annotated[int, Field(ge=1, le=10)] = 3  # R-27
     monthly_ai_budget_usd: Amount = Field(  # G-15
         default_factory=lambda: get_env_settings().monthly_ai_budget_usd
     )

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     smtp_port: int = 2525
     smtp_user: str = ""
     smtp_password: str = ""
+    mail_from: str = "Accounts Payable <ap@brightline.example>"
 
     @field_validator("database_url", "database_url_direct", "test_database_url")
     @classmethod
