@@ -28,8 +28,13 @@ def _field(location: tuple[Any, ...]) -> str:
 
 async def http_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, HTTPException)
-    message = exc.detail if isinstance(exc.detail, str) else "Request failed"
-    body = {"code": CODES.get(exc.status_code, "error"), "message": message, "detail": exc.detail}
+    code, message = CODES.get(exc.status_code, "error"), "Request failed"
+    if isinstance(exc.detail, str):
+        message = exc.detail
+    elif isinstance(exc.detail, dict):  # a route that gives its own code and message
+        code = str(exc.detail.get("code", code)).lower()
+        message = str(exc.detail.get("message", message))
+    body = {"code": code, "message": message, "detail": exc.detail}
     return JSONResponse(jsonable_encoder(body), exc.status_code, headers=exc.headers)
 
 

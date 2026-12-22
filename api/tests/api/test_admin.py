@@ -157,6 +157,17 @@ async def test_errors_have_code_and_message(client, auth):
     assert (response.status_code, response.json()["code"]) == (401, "unauthorized")
 
 
+async def test_error_with_its_own_code_keeps_it(client, auth):
+    from fastapi import HTTPException
+
+    from app.errors import http_error
+
+    exc = HTTPException(409, {"code": "DUPLICATE_FILE", "message": "Duplicate file: x.pdf"})
+    response = await http_error(None, exc)  # type: ignore[arg-type]
+    assert response.status_code == 409
+    assert response.body.startswith(b'{"code":"duplicate_file","message":"Duplicate file: x.pdf"')
+
+
 # --- action options and queues ----------------------------------------------------------------
 
 
