@@ -11,6 +11,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/exceptions", label: "Exceptions", roles: STAFF },
   { href: "/approvals", label: "Approvals", roles: ["approver", "manager"] },
   { href: "/emails", label: "Emails", roles: STAFF },
+  { href: "/bank", label: "Bank", roles: ["approver", "manager"] },
   { href: "/admin/vendors", label: "Vendors", roles: ["manager"] },
   { href: "/admin/rules", label: "Rules", roles: ["admin"] },
   { href: "/admin/users", label: "Users", roles: ["admin"] },

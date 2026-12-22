@@ -395,6 +395,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bank/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Statements */
+        get: operations["list_statements_bank_statements_get"];
+        put?: never;
+        /**
+         * Import Statement
+         * @description R-32: store the lines and start matching in the background.
+         */
+        post: operations["import_statement_bank_statements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/statements/{statement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Statement */
+        get: operations["get_statement_bank_statements__statement_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/matches/{txn_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Match
+         * @description R-35: a person confirms; the invoices become PAID.
+         */
+        post: operations["confirm_match_bank_matches__txn_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/matches/{txn_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Match */
+        post: operations["reject_match_bank_matches__txn_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reconciliation Report
+         * @description Unmatched debits, invoices approved but unpaid after N days (R-34), counts by status.
+         */
+        get: operations["reconciliation_report_reports_reconciliation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -490,10 +585,61 @@ export interface components {
              */
             created_at: string;
         };
+        /** BankLineOut */
+        BankLineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Txn Date
+             * Format: date
+             */
+            txn_date: string;
+            /** Amount */
+            amount: string;
+            /** Reference */
+            reference: string | null;
+            /** Counterparty */
+            counterparty: string | null;
+            /** Status */
+            status: string;
+            /** Source */
+            source?: ("code" | "ai") | null;
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["MatchOption"][];
+            /**
+             * Matched
+             * @default []
+             */
+            matched: components["schemas"]["InvoiceBrief"][];
+            /**
+             * Rejected
+             * @default false
+             */
+            rejected: boolean;
+        };
+        /** Body_import_statement_bank_statements_post */
+        Body_import_statement_bank_statements_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_upload_invoices_invoices_post */
         Body_upload_invoices_invoices_post: {
             /** Files */
             files: string[];
+        };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /** Invoice Ids */
+            invoice_ids?: string[] | null;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -653,6 +799,24 @@ export interface components {
             status: string;
             /** Db */
             db: boolean;
+        };
+        /** InvoiceBrief */
+        InvoiceBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Vendor */
+            vendor: string | null;
+            /** Total */
+            total: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Status */
+            status: string;
         };
         /** InvoiceDetail */
         InvoiceDetail: {
@@ -830,6 +994,19 @@ export interface components {
             access_token: string;
             user: components["schemas"]["UserOut"];
         };
+        /** MatchOption */
+        MatchOption: {
+            /** Invoice Ids */
+            invoice_ids: string[];
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+            /** Invoices */
+            invoices: components["schemas"]["InvoiceBrief"][];
+            /** Total */
+            total: string;
+        };
         /** MatchOut */
         MatchOut: {
             /** Passed */
@@ -918,6 +1095,34 @@ export interface components {
             lines: components["schemas"]["POLineOut"][];
             /** Receipts */
             receipts: components["schemas"]["GoodsReceiptOut"][];
+        };
+        /**
+         * ReconciliationReport
+         * @description R-34: what still needs a look.
+         */
+        ReconciliationReport: {
+            /** Unmatched Debits */
+            unmatched_debits: components["schemas"]["UnmatchedDebit"][];
+            /** Unpaid Approved */
+            unpaid_approved: components["schemas"]["UnpaidInvoice"][];
+            /** Unpaid After Days */
+            unpaid_after_days: number;
+            /** Lines By Status */
+            lines_by_status: {
+                [key: string]: number;
+            };
+            /** Invoices By Status */
+            invoices_by_status: {
+                [key: string]: number;
+            };
+        };
+        /** RejectIn */
+        RejectIn: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /**
          * Role
@@ -1013,6 +1218,117 @@ export interface components {
             max_dispute_emails?: number | null;
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
+        };
+        /** StatementDetail */
+        StatementDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /** Row Count */
+            row_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Counts
+             * @default {}
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Processing
+             * @default false
+             */
+            processing: boolean;
+            /**
+             * Waiting
+             * @default false
+             */
+            waiting: boolean;
+            /** Lines */
+            lines: components["schemas"]["BankLineOut"][];
+        };
+        /** StatementOut */
+        StatementOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /** Row Count */
+            row_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Counts
+             * @default {}
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Processing
+             * @default false
+             */
+            processing: boolean;
+        };
+        /** UnmatchedDebit */
+        UnmatchedDebit: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Statement Id
+             * Format: uuid
+             */
+            statement_id: string;
+            /**
+             * Txn Date
+             * Format: date
+             */
+            txn_date: string;
+            /** Amount */
+            amount: string;
+            /** Reference */
+            reference: string | null;
+            /** Counterparty */
+            counterparty: string | null;
+        };
+        /** UnpaidInvoice */
+        UnpaidInvoice: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Vendor */
+            vendor: string | null;
+            /** Total */
+            total: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Status */
+            status: string;
+            /** Approved On */
+            approved_on: string | null;
+            /** Days Waiting */
+            days_waiting: number;
         };
         /** UploadOut */
         UploadOut: {
@@ -1909,6 +2225,180 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_statements_bank_statements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"][];
+                };
+            };
+        };
+    };
+    import_statement_bank_statements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_statement_bank_statements_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_statement_bank_statements__statement_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_match_bank_matches__txn_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                txn_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_match_bank_matches__txn_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                txn_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reconciliation_report_reports_reconciliation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationReport"];
+                };
             };
         };
     };
