@@ -37,19 +37,32 @@ The whole invoice workflow can be done in the browser by each role. Visual refer
 - Loading skeletons, empty states, and status badge colours consistent across pages.
 - Money formatted with `Intl.NumberFormat` using the invoice currency.
 
+### Decisions made while building
+- Next.js 16 renamed `middleware.ts` to `proxy.ts`; the redirect to `/login` lives there. `/api/*` is left out of it, so large uploads stream straight to the route handler.
+- `lib/api.ts` is the browser client: it calls `/api/proxy`, so the token stays in the httpOnly cookie. Server code (`lib/session.ts`) uses a plain `fetch`: openapi-fetch makes a random request id, which Next 16 forbids while prerendering.
+- Errors are `{code, message, detail}`: `detail` stays so older clients and tests keep working.
+- Buttons are not decided in the browser. The invoice detail and the exception queue carry `actions` (`{action, allowed, reason}`) computed by the same checks the API enforces; `/approvals` carries `allowed` and `reason` per invoice. A disabled button shows that reason.
+- Added API routes: `GET /exceptions/queue` (urgent first, then due date), `GET /approvals`, `GET/POST/PATCH /users` (admin), `POST/PATCH /vendors` (manager; a new `bank_last4` holds payments for 48 hours, SD-3).
+- `/admin/vendors` (manager) was added to the pages.
+- With `cacheComponents` on, every page renders a static shell; the session, `params` and `searchParams` are read inside `<Suspense>`.
+- The file preview is an `<iframe>` for PDFs and images alike.
+- The live event stream ends at once when the invoice has already settled, so the upload page never waits for nothing. It also ends its database transaction before streaming.
+- Server-side GETs to the API are tried once more if the connection drops (uvicorn closes idle keep-alive connections after 5 seconds).
+- The Playwright tests run against a running app (`web/e2e/README.md`): a smoke test (login, upload, view invoice, a link check per role) and the full demo with real models, which uses fresh invoices from `scripts/make_demo_invoices.py`. `E2E_CHANNEL=chrome` uses an installed Chrome.
+
 ## Acceptance criteria
 
-- [ ] Full demo in browser: clerk uploads clean + bad invoice → bad one appears in exceptions with AI explanation → clerk disputes → approver sends email → approver approves clean invoice → manager downloads payment CSV.
-- [ ] Role-hidden links and disabled buttons match backend rules (backend still enforces).
-- [ ] `pnpm lint` and `pnpm build` pass; no `any` in `lib/`.
-- [ ] Playwright smoke test for login + upload + view invoice (`web/e2e/`).
+- [x] Full demo in browser: clerk uploads clean + bad invoice → bad one appears in exceptions with AI explanation → clerk disputes → approver sends email → approver approves clean invoice → manager downloads payment CSV.
+- [x] Role-hidden links and disabled buttons match backend rules (backend still enforces).
+- [x] `pnpm lint` and `pnpm build` pass; no `any` in `lib/`.
+- [x] Playwright smoke test for login + upload + view invoice (`web/e2e/`).
 
 ## Tasks
 
-- [ ] packages, api client, gen:api
-- [ ] auth cookie flow, proxy route, middleware, layout + sidebar
-- [ ] upload page with SSE
-- [ ] invoices list + detail (tabs)
-- [ ] exceptions, approvals, emails pages
-- [ ] admin rules + users (+ API routes)
-- [ ] Playwright smoke test
+- [x] packages, api client, gen:api
+- [x] auth cookie flow, proxy route, middleware, layout + sidebar
+- [x] upload page with SSE
+- [x] invoices list + detail (tabs)
+- [x] exceptions, approvals, emails pages
+- [x] admin rules + users (+ API routes)
+- [x] Playwright smoke test
