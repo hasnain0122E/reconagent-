@@ -738,6 +738,11 @@ export interface components {
              * @default []
              */
             actions: components["schemas"]["ActionOption"][];
+            /**
+             * Processing
+             * @default false
+             */
+            processing: boolean;
         };
         /** InvoicePage */
         InvoicePage: {

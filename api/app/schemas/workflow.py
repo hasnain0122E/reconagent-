@@ -138,6 +138,8 @@ class InvoiceDetail(InvoiceSummary):
     audit: list[AuditOut] = []
     pending_action: dict[str, Any] | None = None
     actions: list[ActionOption] = []
+    # True while the graph works on the invoice; the page looks again until it is false.
+    processing: bool = False
 
 
 class LineIn(BaseModel):

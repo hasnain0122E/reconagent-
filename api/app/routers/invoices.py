@@ -180,10 +180,20 @@ async def get_invoice(
     )
     try:
         pending = await runtime.pending_action(invoice_id)
+        processing = await runtime.is_running(invoice_id)
     except runtime.GraphNotReady:
-        pending = None
+        pending, processing = None, False
     base = InvoiceDetail.model_validate(invoice, from_attributes=True).model_dump(
-        exclude={"lines", "match_result", "exceptions", "emails", "approvals", "audit", "actions"}
+        exclude={
+            "lines",
+            "match_result",
+            "exceptions",
+            "emails",
+            "approvals",
+            "audit",
+            "actions",
+            "processing",
+        }
     )
     return InvoiceDetail(
         **base | {"vendor_name": vendor_name or invoice.vendor_name, "pending_action": pending},
@@ -205,6 +215,7 @@ async def get_invoice(
         ],
         audit=[AuditOut.model_validate(row) for row in audit_rows],
         actions=await workflow.action_options(session, invoice, user, pending),
+        processing=processing,
     )
 
 
@@ -261,6 +272,9 @@ async def invoice_events(
     """Server-sent events: one per step. The stream ends when the invoice waits or finishes."""
     invoice = await _invoice(session, invoice_id)
     current = {"step": "status", "status": invoice.status, "message": ""}
+    # End the transaction now: a stream can stay open for minutes, and Neon closes
+    # connections that sit idle inside a transaction.
+    await session.rollback()
     stream = events.subscribe(invoice_id)
     # Already settled before anyone listened: say so and end, instead of waiting for nothing.
     settled = invoice.status not in WORKING and not await runtime.is_running(invoice_id)

@@ -186,6 +186,7 @@ async def test_buttons_follow_backend_rules(client, auth, session):
     assert approver["edit_fields"][0] is False
     manager = options((await client.get(url, headers=auth("manager"))).json())
     assert manager["approve"] == (True, None) and manager["reject"] == (True, None)
+    assert (await client.get(url, headers=auth("clerk"))).json()["processing"] is False
 
 
 @pytest.mark.usefixtures("background_session")
