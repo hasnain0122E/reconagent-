@@ -125,3 +125,55 @@ def subset_sum_match(
     for pool in by_vendor.values():
         search(sorted(pool, key=lambda i: i.total, reverse=True), 0, amount, ())
     return found
+
+
+class LineOutcome(StrEnum):
+    MATCHED = "matched"  # only a unique exact amount + reference (R-32 first pass)
+    SUGGESTED = "suggested"  # a person confirms (R-32 second pass, R-33, ambiguous lines)
+    UNMATCHED = "unmatched"
+
+
+@dataclass(frozen=True)
+class LineResult:
+    outcome: LineOutcome
+    candidates: tuple[Candidate, ...] = ()
+
+
+def reconcile_line(
+    line: BankLine, invoices: Sequence[PayableInvoice], settings: RuleSettings, max_n: int = 6
+) -> LineResult:
+    """The code pass for one bank line. Nothing near an amount ever matches: amounts are exact."""
+    if line.amount >= 0:
+        return LineResult(LineOutcome.UNMATCHED)
+    single = match_bank_line(line, invoices, settings)
+    if len(single) == 1 and single[0].kind == MatchKind.REFERENCE:
+        return LineResult(LineOutcome.MATCHED, tuple(single))
+    if single:  # date window, or the same amount for more than one invoice
+        return LineResult(LineOutcome.SUGGESTED, tuple(single))
+    combined = subset_sum_match(-line.amount, invoices, max_n)
+    if combined:
+        return LineResult(LineOutcome.SUGGESTED, tuple(combined))
+    return LineResult(LineOutcome.UNMATCHED)
+
+
+def payment_match_problem(
+    amount: Decimal, invoices: Sequence[PayableInvoice], max_n: int = 6
+) -> str | None:
+    """Why these invoices cannot be what this debit paid, or None if they can (R-32, R-33).
+
+    Every match, whoever proposed it, passes this check before it is saved.
+    """
+    if amount >= 0:
+        return "Only money going out can pay invoices"
+    if not invoices:
+        return "No invoices were chosen"
+    if len(invoices) > max_n:
+        return f"At most {max_n} invoices can share one payment"
+    if len({invoice.id for invoice in invoices}) < len(invoices):
+        return "The same invoice is listed twice"
+    if len({invoice.vendor_id for invoice in invoices}) > 1:
+        return "One payment can only pay invoices of one vendor"
+    total = sum((invoice.total for invoice in invoices), Decimal(0))
+    if total != -amount:
+        return f"The invoices add up to {total:,.2f}, but the payment is {-amount:,.2f}"
+    return None
