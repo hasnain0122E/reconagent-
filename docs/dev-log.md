@@ -37,3 +37,26 @@ Two generated invoices, real Groq models, the Mailtrap sandbox.
 The Exception Analyst is the most expensive step (about 6,500 input tokens per run, because tool
 results go back to the model). Its first live run failed: the model called three tools at once and
 they collided on the shared database session. Tool calls now run one at a time.
+
+## Spec 06: frontend, browser runs (2026-12-22)
+
+- **Slow database connections were the network, not Neon.** The Neon host has IPv4 and IPv6
+  addresses. On this network IPv4 connects in 0.6 s, but IPv6 times out or takes 7+ s, and Windows
+  tries IPv6 first. A new connection took 10–40 s. `connect_timeout=5` (per address) now bounds that;
+  once the pool is warm, API calls take about 1 s (round trips to Neon).
+- **Neon suspends the dev compute after 5 idle minutes.** The first request after that is slow; the
+  Playwright login waits up to 90 s.
+- **Next.js 16 checks for unstable values while prerendering.** openapi-fetch makes a random request
+  id, so the server-side session check uses a plain `fetch`.
+- **Groq rate limit.** A clean plus a bad invoice took about 5 minutes from upload to "waiting for a
+  person" (extraction, checks and the Exception Analyst), mostly spent waiting for the rate limit.
+- **Two bugs found only in the browser.** (1) The live event stream ended its transaction early
+  (Neon closes connections idle inside a transaction) but then read `invoice.status`, which the
+  rollback had expired: every `/events` call answered 500. (2) A page opened right after a decision
+  could load before the background run started, see `processing: false` and never refresh. A run
+  now counts as busy from the moment the API accepts it.
+- **Picking demo invoices.** A "clean" invoice must use a PO that was fully received and not yet
+  invoiced; PO-1036 was only partly received, so its invoice rightly became an exception.
+- **The full demo passed** (`web/e2e/demo.spec.ts`, 2.9 min with real models): upload of a clean and
+  a bad invoice, AI explanation in the exception queue, dispute, AI email draft, approver sends it
+  (Mailtrap), approver approves the clean invoice, manager downloads the payment CSV.

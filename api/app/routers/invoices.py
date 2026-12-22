@@ -45,9 +45,9 @@ from app.schemas.workflow import (
     FieldsIn,
     InvoiceDetail,
     InvoicePage,
-    InvoiceSummary,
     LineOut,
     MatchOut,
+    summary,
 )
 from app.services import workflow
 from app.services.decisions import DecisionRefused
@@ -86,7 +86,7 @@ async def upload_invoices(
     await session.commit()
     for invoice in invoices:
         if invoice.status == InvoiceStatus.RECEIVED:
-            background.add_task(runtime.start_invoice, invoice.id, user.id)
+            runtime.schedule(background, runtime.start_invoice, invoice.id, user.id)
     ids = [invoice.id for invoice in invoices]
     return UploadOut(invoice_id=ids[0], invoice_ids=ids)
 
@@ -106,11 +106,6 @@ async def get_invoice_file(invoice_id: uuid.UUID, _: CurrentUser, session: Sessi
             "Cache-Control": "private, no-store",
         },
     )
-
-
-def _summary(invoice: Invoice, vendor_name: str | None) -> dict:
-    data = InvoiceSummary.model_validate(invoice).model_dump()
-    return data | {"vendor_name": vendor_name or invoice.vendor_name}
 
 
 @router.get("")
@@ -145,7 +140,7 @@ async def list_invoices(
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
-    items = [InvoiceSummary.model_validate(_summary(inv, name)) for inv, name in rows]
+    items = [summary(inv, name) for inv, name in rows]
     return InvoicePage(items=items, total=total or 0, page=page, page_size=page_size)
 
 
@@ -163,7 +158,9 @@ async def _all[T](session: SessionDep, model: type[T], invoice_id: uuid.UUID, or
 
 
 @router.get("/{invoice_id}")
-async def get_invoice(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep) -> InvoiceDetail:
+async def get_invoice(
+    invoice_id: uuid.UUID, user: CurrentUser, session: SessionDep
+) -> InvoiceDetail:
     invoice = await _invoice(session, invoice_id)
     vendor_name = None
     if invoice.vendor_id:
@@ -183,10 +180,20 @@ async def get_invoice(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
     )
     try:
         pending = await runtime.pending_action(invoice_id)
+        processing = await runtime.is_running(invoice_id)
     except runtime.GraphNotReady:
-        pending = None
+        pending, processing = None, False
     base = InvoiceDetail.model_validate(invoice, from_attributes=True).model_dump(
-        exclude={"lines", "match_result", "exceptions", "emails", "approvals", "audit"}
+        exclude={
+            "lines",
+            "match_result",
+            "exceptions",
+            "emails",
+            "approvals",
+            "audit",
+            "actions",
+            "processing",
+        }
     )
     return InvoiceDetail(
         **base | {"vendor_name": vendor_name or invoice.vendor_name, "pending_action": pending},
@@ -207,6 +214,8 @@ async def get_invoice(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
             for row in await _all(session, Approval, invoice_id, Approval.created_at)
         ],
         audit=[AuditOut.model_validate(row) for row in audit_rows],
+        actions=await workflow.action_options(session, invoice, user, pending),
+        processing=processing,
     )
 
 
@@ -252,17 +261,31 @@ async def decide(
     return Accepted(waiting_for=kind)
 
 
+# Statuses of an invoice the graph has not finished or paused yet.
+WORKING = (InvoiceStatus.RECEIVED, InvoiceStatus.EXTRACTED, InvoiceStatus.MATCHED)
+
+
 @router.get("/{invoice_id}/events", response_class=StreamingResponse)
 async def invoice_events(
     invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
 ) -> StreamingResponse:
     """Server-sent events: one per step. The stream ends when the invoice waits or finishes."""
-    invoice = await _invoice(session, invoice_id)
-    current = {"step": "status", "status": invoice.status, "message": ""}
+    invoice_status = (await _invoice(session, invoice_id)).status
+    current = {"step": "status", "status": invoice_status, "message": ""}
+    # End the transaction now: a stream can stay open for minutes, and Neon closes
+    # connections that sit idle inside a transaction. (This expires loaded rows.)
+    await session.rollback()
     stream = events.subscribe(invoice_id)
+    # Already settled before anyone listened: say so and end, instead of waiting for nothing.
+    settled = invoice_status not in WORKING and not await runtime.is_running(invoice_id)
 
     async def body() -> AsyncIterator[str]:
         yield f"data: {json.dumps(current)}\n\n"
+        if settled:
+            await stream.aclose()
+            final = {"step": "status", "status": "done", "message": invoice_status}
+            yield f"data: {json.dumps(final)}\n\n"
+            return
         async for event in stream:
             yield ": keep-alive\n\n" if event is None else f"data: {json.dumps(event)}\n\n"
 

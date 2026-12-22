@@ -255,7 +255,7 @@ async def check(step: Step) -> Command:
     invoice = await step.invoice()
     update = {
         "match_result": result.model_dump(mode="json"),
-        "reason_codes": list(result.reason_codes),
+        "reason_codes": [code.value for code in result.reason_codes],  # plain text in checkpoints
         "vendor_id": str(invoice.vendor_id) if invoice.vendor_id else None,
         "analysis": None,
     }
