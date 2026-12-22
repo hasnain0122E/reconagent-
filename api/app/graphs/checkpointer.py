@@ -8,6 +8,8 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
+from app.db import CONNECT_TIMEOUT
+
 # Own schema: the checkpoint tables are managed by LangGraph, not by our migrations.
 SCHEMA = "langgraph"
 
@@ -34,6 +36,7 @@ async def open_checkpointer(url: str) -> AsyncIterator[AsyncPostgresSaver]:
             "prepare_threshold": 0,
             "row_factory": dict_row,
             "options": f"-c search_path={SCHEMA}",
+            "connect_timeout": CONNECT_TIMEOUT,
         },
     )
     async with pool:

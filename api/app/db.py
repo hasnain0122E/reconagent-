@@ -20,7 +20,10 @@ if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 # Neon's pooler (PgBouncer) shares connections, so server-side prepared statements are off.
-CONNECT_ARGS = {"prepare_threshold": None}
+# connect_timeout is per address: a network with broken IPv6 moves on to IPv4 in seconds,
+# instead of waiting about 20 seconds for each IPv6 address of the Neon host.
+CONNECT_TIMEOUT = 5
+CONNECT_ARGS = {"prepare_threshold": None, "connect_timeout": CONNECT_TIMEOUT}
 
 
 @lru_cache
