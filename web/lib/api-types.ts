@@ -100,7 +100,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Invoices */
+        get: operations["list_invoices_invoices_get"];
         put?: never;
         /**
          * Upload Invoices
@@ -130,7 +131,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/debug/match": {
+    "/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Invoice */
+        get: operations["get_invoice_invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice_id}/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Invoice Fields
+         * @description Correct or confirm fields; the invoice is then checked again.
+         */
+        patch: operations["edit_invoice_fields_invoices__invoice_id__fields_patch"];
+        trace?: never;
+    };
+    "/invoices/{invoice_id}/decision": {
         parameters: {
             query?: never;
             header?: never;
@@ -140,10 +178,124 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Debug Match
-         * @description Nothing is saved.
+         * Decide
+         * @description Accept, dispute or reject an exception; approve or reject payment; send or discard email.
          */
-        post: operations["debug_match_debug_match_post"];
+        post: operations["decide_invoices__invoice_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Invoice Events
+         * @description Server-sent events: one per step. The stream ends when the invoice waits or finishes.
+         */
+        get: operations["invoice_events_invoices__invoice_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exceptions */
+        get: operations["list_exceptions_exceptions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Emails */
+        get: operations["list_emails_emails_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emails/{email_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Email
+         * @description Rewrite a draft. The email rules apply to people too (G-07).
+         */
+        put: operations["update_email_emails__email_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emails/{email_id}/approve-send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve And Send
+         * @description R-25: an approver approves the draft; the graph then sends it.
+         */
+        post: operations["approve_and_send_emails__email_id__approve_send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Payments
+         * @description R-30: invoices approved for payment, as CSV for the bank or ERP.
+         */
+        get: operations["export_payments_payments_export_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -171,15 +323,179 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Accepted */
+        Accepted: {
+            /**
+             * Status
+             * @default accepted
+             * @constant
+             */
+            status: "accepted";
+            /** Waiting For */
+            waiting_for?: string | null;
+        };
+        /** ApprovalOut */
+        ApprovalOut: {
+            /**
+             * Approver Id
+             * Format: uuid
+             */
+            approver_id: string;
+            /** Level */
+            level: number;
+            /** Decision */
+            decision: string;
+            /** Comment */
+            comment: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AuditOut */
+        AuditOut: {
+            /** Actor Type */
+            actor_type: string;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Action */
+            action: string;
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /** After */
+            after: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** Body_upload_invoices_invoices_post */
         Body_upload_invoices_invoices_post: {
             /** Files */
             files: string[];
         };
-        /** DebugMatchOut */
-        DebugMatchOut: {
-            status: components["schemas"]["InvoiceStatus"];
-            result: components["schemas"]["MatchResult"];
+        /** DecisionIn */
+        DecisionIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "accept" | "dispute" | "reject" | "approve" | "send" | "discard";
+            /** Reason */
+            reason?: string | null;
+            /** Comment */
+            comment?: string | null;
+        };
+        /** EmailEdit */
+        EmailEdit: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+        };
+        /** EmailOut */
+        EmailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** To Email */
+            to_email: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Status */
+            status: string;
+            /** Approved By */
+            approved_by: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * EmailStatus
+         * @enum {string}
+         */
+        EmailStatus: "draft" | "approved" | "sent" | "blocked" | "discarded";
+        /** ExceptionOut */
+        ExceptionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Reason Code */
+            reason_code: string;
+            /** Ai Summary */
+            ai_summary: string | null;
+            /** Suggested Action */
+            suggested_action: string | null;
+            /** Cited Numbers */
+            cited_numbers: unknown[] | null;
+            /** Resolution */
+            resolution: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * FieldsIn
+         * @description Only the fields that are sent change. confirmed_fields: checked and right as they are.
+         */
+        FieldsIn: {
+            /** Vendor Name */
+            vendor_name?: string | null;
+            /** Vendor Tax Id */
+            vendor_tax_id?: string | null;
+            /** Invoice Number */
+            invoice_number?: string | null;
+            /** Invoice Date */
+            invoice_date?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Po Number */
+            po_number?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Subtotal */
+            subtotal?: number | string | null;
+            /** Tax */
+            tax?: number | string | null;
+            /** Total */
+            total?: number | string | null;
+            /** Lines */
+            lines?: components["schemas"]["LineIn"][] | null;
+            /**
+             * Confirmed Fields
+             * @default []
+             */
+            confirmed_fields: ("vendor_name" | "vendor_tax_id" | "invoice_number" | "invoice_date" | "due_date" | "po_number" | "currency" | "subtotal" | "tax" | "total" | "lines")[];
         };
         /** GRNLineOut */
         GRNLineOut: {
@@ -215,59 +531,146 @@ export interface components {
             /** Db */
             db: boolean;
         };
-        /**
-         * InvoiceExtract
-         * @description The data printed on one invoice.
-         */
-        InvoiceExtract: {
-            /** Vendor Name */
-            vendor_name: string | null;
-            /** Vendor Tax Id */
-            vendor_tax_id: string | null;
+        /** InvoiceDetail */
+        InvoiceDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /** Invoice Number */
             invoice_number: string | null;
+            /** Vendor Id */
+            vendor_id: string | null;
+            /** Vendor Name */
+            vendor_name: string | null;
+            /** Total */
+            total: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Status */
+            status: string;
+            /** Is Urgent */
+            is_urgent: boolean;
             /** Invoice Date */
             invoice_date: string | null;
             /** Due Date */
             due_date: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Vendor Tax Id */
+            vendor_tax_id: string | null;
             /** Po Number */
             po_number: string | null;
-            /** Currency */
-            currency: string | null;
-            /** Lines */
-            lines: components["schemas"]["InvoiceLineExtract"][];
             /** Subtotal */
-            subtotal: number | string | null;
+            subtotal: string | null;
             /** Tax */
-            tax: number | string | null;
-            /** Total */
-            total: number | string | null;
+            tax: string | null;
+            /** Uploaded By */
+            uploaded_by: string | null;
+            /** Last Edited By */
+            last_edited_by: string | null;
+            /** Accepted By */
+            accepted_by: string | null;
+            /** Accept Reason */
+            accept_reason: string | null;
             /** Field Confidence */
             field_confidence: {
-                [key: string]: number;
-            };
+                [key: string]: unknown;
+            } | null;
+            /** Duplicate Of */
+            duplicate_of: string | null;
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            match_result?: components["schemas"]["MatchOut"] | null;
+            /**
+             * Exceptions
+             * @default []
+             */
+            exceptions: components["schemas"]["ExceptionOut"][];
+            /**
+             * Emails
+             * @default []
+             */
+            emails: components["schemas"]["EmailOut"][];
+            /**
+             * Approvals
+             * @default []
+             */
+            approvals: components["schemas"]["ApprovalOut"][];
+            /**
+             * Audit
+             * @default []
+             */
+            audit: components["schemas"]["AuditOut"][];
+            /** Pending Action */
+            pending_action?: {
+                [key: string]: unknown;
+            } | null;
         };
-        /** InvoiceLineExtract */
-        InvoiceLineExtract: {
-            /** Description */
-            description: string | null;
-            /** Qty */
-            qty: number | string | null;
-            /** Unit Price */
-            unit_price: number | string | null;
-            /** Line Total */
-            line_total: number | string | null;
+        /** InvoicePage */
+        InvoicePage: {
+            /** Items */
+            items: components["schemas"]["InvoiceSummary"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
         };
         /**
          * InvoiceStatus
          * @enum {string}
          */
         InvoiceStatus: "RECEIVED" | "EXTRACTED" | "MATCHED" | "EXCEPTION" | "PENDING_APPROVAL" | "APPROVED_FOR_PAYMENT" | "PAID" | "NEEDS_MANUAL" | "UNKNOWN_VENDOR" | "DISPUTED" | "REJECTED" | "ON_HOLD";
-        /**
-         * LineMatch
-         * @description One invoice line next to its PO line, so the UI can show them side by side.
-         */
-        LineMatch: {
+        /** InvoiceSummary */
+        InvoiceSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Vendor Id */
+            vendor_id: string | null;
+            /** Vendor Name */
+            vendor_name: string | null;
+            /** Total */
+            total: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Status */
+            status: string;
+            /** Is Urgent */
+            is_urgent: boolean;
+            /** Invoice Date */
+            invoice_date: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** LineIn */
+        LineIn: {
+            /** Description */
+            description?: string | null;
+            /** Qty */
+            qty?: number | string | null;
+            /** Unit Price */
+            unit_price?: number | string | null;
+            /** Line Total */
+            line_total?: number | string | null;
+        };
+        /** LineOut */
+        LineOut: {
             /** Line No */
             line_no: number;
             /** Description */
@@ -276,20 +679,10 @@ export interface components {
             qty: string | null;
             /** Unit Price */
             unit_price: string | null;
-            /** Po Line Id */
-            po_line_id?: string | null;
-            /** Po Line No */
-            po_line_no?: number | null;
-            /** Po Unit Price */
-            po_unit_price?: string | null;
-            /** Qty Received */
-            qty_received?: string | null;
-            /** Qty Already Invoiced */
-            qty_already_invoiced?: string | null;
-            /** Match Score */
-            match_score?: number | null;
-            /** Reason Codes */
-            reason_codes?: components["schemas"]["ReasonCode"][];
+            /** Line Total */
+            line_total: string | null;
+            /** Matched Po Line Id */
+            matched_po_line_id: string | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -304,20 +697,21 @@ export interface components {
             access_token: string;
             user: components["schemas"]["UserOut"];
         };
-        /** MatchResult */
-        MatchResult: {
+        /** MatchOut */
+        MatchOut: {
             /** Passed */
             passed: boolean;
             /** Reason Codes */
-            reason_codes: components["schemas"]["ReasonCode"][];
-            /** Line Results */
-            line_results?: components["schemas"]["LineMatch"][];
-            /** Expected Total */
-            expected_total?: string | null;
+            reason_codes: string[];
             /** Details */
-            details?: {
+            details: {
                 [key: string]: unknown;
             };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** MeOut */
         MeOut: {
@@ -393,11 +787,6 @@ export interface components {
             receipts: components["schemas"]["GoodsReceiptOut"][];
         };
         /**
-         * ReasonCode
-         * @enum {string}
-         */
-        ReasonCode: "ARITHMETIC_MISMATCH" | "UNKNOWN_VENDOR" | "VENDOR_BLOCKED" | "DUPLICATE" | "NEAR_DUPLICATE" | "MISSING_PO" | "PO_NOT_FOUND" | "PRICE_VARIANCE" | "QTY_EXCEEDS_RECEIPT" | "TOTAL_VARIANCE" | "UNORDERED_ITEM" | "PO_EXHAUSTED" | "LOW_CONFIDENCE";
-        /**
          * Role
          * @enum {string}
          */
@@ -457,6 +846,11 @@ export interface components {
              * @default 10
              */
             unpaid_alert_days: number;
+            /**
+             * Max Dispute Emails
+             * @default 3
+             */
+            max_dispute_emails: number;
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: string;
         };
@@ -482,6 +876,8 @@ export interface components {
             bank_date_window_days?: number | null;
             /** Unpaid Alert Days */
             unpaid_alert_days?: number | null;
+            /** Max Dispute Emails */
+            max_dispute_emails?: number | null;
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
         };
@@ -715,6 +1111,43 @@ export interface operations {
             };
         };
     };
+    list_invoices_invoices_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["InvoiceStatus"][] | null;
+                vendor_id?: string | null;
+                urgent?: boolean | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_invoices_invoices_post: {
         parameters: {
             query?: never;
@@ -777,18 +1210,16 @@ export interface operations {
             };
         };
     };
-    debug_match_debug_match_post: {
+    get_invoice_invoices__invoice_id__get: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                invoice_id: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InvoiceExtract"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -796,7 +1227,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DebugMatchOut"];
+                    "application/json": components["schemas"]["InvoiceDetail"];
                 };
             };
             /** @description Validation Error */
@@ -807,6 +1238,253 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    edit_invoice_fields_invoices__invoice_id__fields_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_invoices__invoice_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invoice_events_invoices__invoice_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_exceptions_exceptions_get: {
+        parameters: {
+            query?: {
+                resolved?: boolean;
+                reason_code?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExceptionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_emails_emails_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["EmailStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_email_emails__email_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                email_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_and_send_emails__email_id__approve_send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                email_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_payments_payments_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

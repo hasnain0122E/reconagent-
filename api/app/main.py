@@ -1,14 +1,52 @@
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.db import get_session
-from app.routers import auth, debug, invoices, purchase_orders, settings, vendors
+from app.graphs import runtime
+from app.graphs.checkpointer import open_checkpointer
+from app.graphs.invoice_graph import build_graph
+from app.routers import (
+    auth,
+    emails,
+    exceptions,
+    invoices,
+    payments,
+    purchase_orders,
+    settings,
+    vendors,
+)
 
-app = FastAPI(title="ReconAgent API")
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """The invoice graph with its checkpoints in Neon, so paused invoices survive a restart."""
+    url = get_settings().database_url_direct
+    if not url:
+        logger.warning("DATABASE_URL_DIRECT is not set: invoice graph state is kept in memory")
+        runtime.set_graph(build_graph(InMemorySaver()))
+        yield
+        return
+    async with open_checkpointer(url) as checkpointer:
+        runtime.set_graph(build_graph(checkpointer))
+        recovery = asyncio.create_task(runtime.recover())  # does not hold up startup
+        yield
+        recovery.cancel()
+    runtime.set_graph(None)
+
+
+app = FastAPI(title="ReconAgent API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -18,7 +56,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (auth, settings, vendors, purchase_orders, invoices, debug):
+for module in (auth, settings, vendors, purchase_orders, invoices, exceptions, emails, payments):
     app.include_router(module.router)
 
 

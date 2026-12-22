@@ -24,3 +24,16 @@ What we learned:
   required (null is still allowed).
 - **Rate limit.** This Groq account allows 1,000 output tokens per minute on the main model, about 3
   invoices per minute. The client waits and retries. Upgrade the Groq plan before a live demo with many uploads.
+
+## Spec 05: invoice graph, live run on `dev` (2026-12-22)
+
+Two generated invoices, real Groq models, the Mailtrap sandbox.
+
+| Invoice | What happened | Model calls | Cost |
+|---|---|---|---|
+| live_variance_po1011 (prices 7% high) | `EXCEPTION`, grounded explanation for each line and the total → clerk disputes → draft → clerk send 403 → approver sends → one email in Mailtrap → `DISPUTED` | extraction 1, Exception Analyst 2, Communication 1 | $0.0201 |
+| live_clean_po1012 ($12,027.26) | waits for payment approval through three server restarts → clerk 403 → manager approves → `APPROVED_FOR_PAYMENT` | extraction 1 | $0.0024 |
+
+The Exception Analyst is the most expensive step (about 6,500 input tokens per run, because tool
+results go back to the model). Its first live run failed: the model called three tools at once and
+they collided on the shared database session. Tool calls now run one at a time.

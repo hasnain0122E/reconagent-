@@ -32,13 +32,13 @@ class Answer[T: BaseModel]:
     error: str = ""  # why there is no valid value
 
 
-def _as_data(text: str) -> str:
+def as_data(text: str) -> str:
     """Masked (G-03) and inside tags that the text cannot close itself (G-02)."""
     text = re.sub(r"</?\s*invoice_data\s*>", "", text, flags=re.IGNORECASE)
     return f"<invoice_data>\n{mask_bank_numbers(text)}\n</invoice_data>"
 
 
-async def _ask[T: BaseModel](
+async def ask[T: BaseModel](
     call: AgentCall, schema: type[T], messages: Sequence[BaseMessage]
 ) -> Answer[T]:
     # Not "function_calling": with it, Qwen left the whole header empty on some invoices.
@@ -57,7 +57,7 @@ async def _ask[T: BaseModel](
 def _with_problem(messages: list[BaseMessage], problem: str) -> list[BaseMessage]:
     """The same request again, with what was wrong with the last answer."""
     note = (
-        f"Your last answer had this problem:\n{_as_data(problem)}\n"
+        f"Your last answer had this problem:\n{as_data(problem)}\n"
         "Read the document again and return the complete data. Copy what is printed, even if the "
         "printed sums are wrong."
     )
@@ -74,35 +74,36 @@ async def transcribe_pages(
         parts.append({"type": "image_url", "image_url": {"url": url}})
     messages = [SystemMessage(load_prompt("transcription")), HumanMessage(parts)]
     for _ in range(MAX_ATTEMPTS):
-        async with agent_run(session, AGENT, "main", budget, invoice_id, images=True) as call:
-            answer = await _ask(call, Transcript, messages)
+        async with agent_run(
+            session, AGENT, "main", budget, invoice_id, graph="invoice", images=True
+        ) as call:
+            answer = await ask(call, Transcript, messages)
         if answer.value:
             return answer.value
     return None
 
 
-async def extract_invoice(
-    session: AsyncSession, text: str, invoice_id: uuid.UUID, budget: TokenBudget
-) -> InvoiceExtract | None:
-    """Ask once, and once more if the output is invalid (R-05) or its sums do not add up (R-08).
+async def extract_once(
+    session: AsyncSession,
+    text: str,
+    invoice_id: uuid.UUID,
+    budget: TokenBudget,
+    problem: str = "",
+) -> Answer[InvoiceExtract]:
+    """One reading of the invoice text. `problem` is what was wrong with the last one (R-05)."""
+    messages: list[BaseMessage] = [
+        SystemMessage(load_prompt("extraction")),
+        HumanMessage(as_data(text)),
+    ]
+    if problem:
+        messages = _with_problem(messages, problem)
+    async with agent_run(session, AGENT, "main", budget, invoice_id, graph="invoice") as call:
+        return await ask(call, InvoiceExtract, messages)
 
-    Wrong sums can be a misread number or a mistake on the invoice itself. If the second reading
-    has them too, it is returned as it is and the checks flag it. None = no valid output.
-    """
-    first = [SystemMessage(load_prompt("extraction")), HumanMessage(_as_data(text))]
-    messages, best = first, None
-    for _ in range(MAX_ATTEMPTS):
-        async with agent_run(session, AGENT, "main", budget, invoice_id) as call:
-            answer = await _ask(call, InvoiceExtract, messages)
-        problem = answer.error
-        if answer.value:
-            best = answer.value
-            mismatches = recompute(best).mismatches
-            if not mismatches:
-                return best
-            problem = "; ".join(
-                f"{m.field} is {m.stated} but the numbers you returned give {m.computed}"
-                for m in mismatches
-            )
-        messages = _with_problem(first, problem)
-    return best
+
+def sum_problems(extract: InvoiceExtract) -> str:
+    """R-08 differences, worded for the model. Empty when the sums agree."""
+    return "; ".join(
+        f"{m.field} is {m.stated} but the numbers you returned give {m.computed}"
+        for m in recompute(extract).mismatches
+    )

@@ -20,7 +20,7 @@ Managers see the AP picture at a glance and can ask questions in plain English, 
 `query_invoices(status?, vendor?, date_from?, date_to?)`, `query_exceptions(reason?, vendor?, date_from?, date_to?)`, `aging_report()`, `vendor_stats(vendor?, months=3)`, `cost_report(month?)` — thin wrappers over `services/reports.py`, return compact JSON.
 
 ### Insights Agent (`agents/insights.py`)
-- `create_react_agent(model_main, tools=report_tools, response_format=InsightAnswer)`; `InsightAnswer(answer_text, table: list[dict] | None, sources: list[SourceRef])`.
+- `create_agent(model_main, tools=report_tools, response_format=ToolStrategy(InsightAnswer))` (`langchain.agents`; `create_react_agent` is deprecated); `InsightAnswer(answer_text, table: list[dict] | None, sources: list[SourceRef])`.
 - Prompt: answer only AP questions from tool data; refuse writes and off-topic (G-04); never invent numbers.
 - Grounding check (R-38/G-06) on `answer_text`; fail → reply "I couldn't verify that answer" + the raw table.
 - `POST /chat` (manager) streams tokens via SSE, final event carries `InsightAnswer`. Keep last 10 messages per user in memory/DB for context.

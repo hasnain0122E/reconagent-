@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.models import AgentRun, AuditLog, Invoice, InvoiceFile
 from app.models.enums import InvoiceStatus
 from tests.conftest import user_id
+from tests.fake_llm import NO_EXPLANATION
 from tests.samples import FULL_ACCOUNT, clean_answer, pdf, sample
 
 pytestmark = pytest.mark.usefixtures("background_session")
@@ -50,7 +51,7 @@ async def _manual_reason(session, invoice) -> str:
 async def test_clean_invoice_ends_matched_with_lines_saved(uploaded, session, fake_llm):
     fake_llm(clean_answer())
     invoice = await uploaded(sample("clean_po1002.pdf"))
-    assert invoice.status == InvoiceStatus.MATCHED
+    assert invoice.status == InvoiceStatus.PENDING_APPROVAL  # matched, now waiting for approval
     assert (invoice.invoice_number, invoice.vendor_name) == ("INV-1002-CLE", "Bright Pak Limited")
     assert [line.line_no for line in invoice.lines] == [1, 2, 3]
     assert invoice.field_confidence["total"] == 0.99
@@ -109,11 +110,11 @@ async def test_scan_is_copied_to_text_and_then_read(uploaded, fake_llm):
     assert "data:image/png;base64," in copying
     assert "INV-1002-CLE  Account number: ****9012" in reading
     assert "image_url" not in reading
-    assert (invoice.status, invoice.field_confidence["total"]) == (InvoiceStatus.MATCHED, 0.9)
+    assert (invoice.status, invoice.field_confidence["total"]) == ("PENDING_APPROVAL", 0.9)
 
 
 async def test_r06_blurred_scan_is_confirmed_by_a_person(uploaded, fake_llm):
-    fake_llm({"text": "INVOICE", "confidence": 0.5}, clean_answer())
+    fake_llm({"text": "INVOICE", "confidence": 0.5}, clean_answer(), NO_EXPLANATION)
     invoice = await uploaded(sample("scanned_po1007.pdf"))
     assert invoice.status == InvoiceStatus.EXCEPTION
 
@@ -145,7 +146,7 @@ async def test_too_many_scanned_pages(uploaded, session, fake_llm):
 async def test_r05_invalid_then_valid(uploaded, session, fake_llm, bad_answer):
     model = fake_llm(bad_answer, clean_answer())
     invoice = await uploaded(sample("clean_po1002.pdf"))
-    assert invoice.status == InvoiceStatus.MATCHED
+    assert invoice.status == InvoiceStatus.PENDING_APPROVAL
     assert "Your last answer had this problem" in str(model.received[1][-1].content)
     assert await session.scalar(select(func.count()).select_from(AgentRun)) == 2
 
@@ -159,9 +160,9 @@ async def test_r05_invalid_twice_needs_manual(uploaded, session, fake_llm):
 
 
 async def test_r08_wrong_sum_is_read_again_then_flagged(uploaded, fake_llm):
-    model = fake_llm(clean_answer(total=1), clean_answer(total=1))
+    model = fake_llm(clean_answer(total=1), clean_answer(total=1), NO_EXPLANATION)
     invoice = await uploaded(sample("clean_po1002.pdf"))
-    assert len(model.received) == 2
+    assert len(model.received) == 3  # two readings, then the Exception Analyst
     assert (invoice.status, invoice.total) == (InvoiceStatus.EXCEPTION, 1)
 
 

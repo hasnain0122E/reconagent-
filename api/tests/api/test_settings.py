@@ -15,6 +15,7 @@ DEFAULTS = {
     "near_dup_days": 7,
     "bank_date_window_days": 5,
     "unpaid_alert_days": 10,
+    "max_dispute_emails": 3,
 }
 
 

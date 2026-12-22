@@ -19,6 +19,7 @@ from langchain_core.tracers.langchain import LangChainTracer
 from langchain_groq import ChatGroq
 from langsmith import Client
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -139,6 +140,7 @@ class TokenBudget:
 
     limit: int = RUN_TOKEN_LIMIT
     used: int = 0
+    cost: Decimal = Decimal(0)
 
 
 def _estimate_tokens(messages: list[BaseMessage]) -> int:
@@ -218,6 +220,17 @@ def _model_name(model: BaseChatModel) -> str:
     return getattr(model, "model_name", None) or type(model).__name__
 
 
+async def _save_run(session: AsyncSession, run: AgentRun) -> None:
+    """Commit the run row. If the failure broke the transaction, start a new one for it."""
+    try:
+        session.add(run)
+        await session.commit()
+    except SQLAlchemyError:
+        await session.rollback()
+        session.add(run)
+        await session.commit()
+
+
 @asynccontextmanager
 async def agent_run(
     session: AsyncSession,
@@ -256,5 +269,5 @@ async def agent_run(
         run.tokens_in, run.tokens_out, run.steps = meter.tokens_in, meter.tokens_out, meter.calls
         run.cost_usd = cost_usd(prices, run.model, run.tokens_in, run.tokens_out)
         run.trace_url = _trace_url(tracer)
-        session.add(run)
-        await session.commit()
+        budget.cost += run.cost_usd
+        await _save_run(session, run)
