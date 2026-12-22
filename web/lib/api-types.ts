@@ -490,6 +490,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description R-36: the tiles and charts of /dashboard.
+         */
+        get: operations["dashboard_reports_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/aging": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aging */
+        get: operations["aging_reports_aging_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exceptions */
+        get: operations["exceptions_reports_exceptions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vendors */
+        get: operations["vendors_reports_vendors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/ai-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Cost */
+        get: operations["ai_cost_reports_ai_cost_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/agent-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agent Runs
+         * @description The latest agent runs for /admin/runs, newest first.
+         */
+        get: operations["agent_runs_reports_agent_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chat
+         * @description G-04: write requests are refused before any model call; the agent refuses off-topic.
+         */
+        post: operations["chat_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -533,6 +661,104 @@ export interface components {
             allowed: boolean;
             /** Reason */
             reason?: string | null;
+        };
+        /** AgentRunRow */
+        AgentRunRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Agent */
+            agent: string;
+            /** Model */
+            model: string;
+            /** Graph */
+            graph: string | null;
+            /** Status */
+            status: string;
+            /** Invoice Id */
+            invoice_id: string | null;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Steps */
+            steps: number;
+            /** Trace Url */
+            trace_url: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+        };
+        /** AgingBucket */
+        AgingBucket: {
+            /** Bucket */
+            bucket: string;
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+        };
+        /** AgingRow */
+        AgingRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Vendor */
+            vendor: string;
+            /** Status */
+            status: string;
+            /** Total */
+            total: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Days Overdue */
+            days_overdue: number;
+            /** Bucket */
+            bucket: string;
+        };
+        /** AnswerEvent */
+        AnswerEvent: {
+            /** Answer Text */
+            answer_text: string;
+            /** Table */
+            table?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["SourceRef"][];
+            /**
+             * Refused
+             * @default false
+             */
+            refused: boolean;
+            /**
+             * Grounded
+             * @default true
+             */
+            grounded: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "answer";
         };
         /** ApprovalOut */
         ApprovalOut: {
@@ -636,10 +862,71 @@ export interface components {
             /** Files */
             files: string[];
         };
+        /**
+         * ChatEvent
+         * @description One server-sent event of POST /chat (each `data:` line is one of these).
+         */
+        ChatEvent: components["schemas"]["StatusEvent"] | components["schemas"]["ToolEvent"] | components["schemas"]["AnswerEvent"];
+        /** ChatIn */
+        ChatIn: {
+            /** Message */
+            message: string;
+        };
         /** ConfirmIn */
         ConfirmIn: {
             /** Invoice Ids */
             invoice_ids?: string[] | null;
+        };
+        /** CostRow */
+        CostRow: {
+            /** Month */
+            month: string;
+            /** Agent */
+            agent: string;
+            /** Model */
+            model: string;
+            /** Runs */
+            runs: number;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Cost Usd */
+            cost_usd: string;
+        };
+        /**
+         * Dashboard
+         * @description R-36.
+         */
+        Dashboard: {
+            /** Counts By Status */
+            counts_by_status: {
+                [key: string]: number;
+            };
+            /** Exceptions By Reason */
+            exceptions_by_reason: {
+                [key: string]: number;
+            };
+            /** Exception Days */
+            exception_days: number;
+            /** Aging */
+            aging: components["schemas"]["AgingBucket"][];
+            /** Avg Cycle Hours */
+            avg_cycle_hours: string | null;
+            /** Touchless Matched */
+            touchless_matched: number;
+            /** Touchless Extracted */
+            touchless_extracted: number;
+            /** Touchless Rate */
+            touchless_rate: string | null;
+            /** Ai Cost Month */
+            ai_cost_month: string;
+            /** Ai Budget Month */
+            ai_budget_month: string;
+            /** Monthly Volume */
+            monthly_volume: components["schemas"]["MonthCount"][];
+            /** Urgent */
+            urgent: components["schemas"]["UrgentInvoice"][];
         };
         /** DecisionIn */
         DecisionIn: {
@@ -732,6 +1019,15 @@ export interface components {
             exceptions: components["schemas"]["ExceptionOut"][];
             /** Actions */
             actions: components["schemas"]["ActionOption"][];
+        };
+        /** ExceptionRow */
+        ExceptionRow: {
+            /** Vendor */
+            vendor: string;
+            /** Reason Code */
+            reason_code: string;
+            /** Count */
+            count: number;
         };
         /**
          * FieldsIn
@@ -1038,6 +1334,13 @@ export interface components {
             /** Approval Limit */
             approval_limit: string | null;
         };
+        /** MonthCount */
+        MonthCount: {
+            /** Month */
+            month: string;
+            /** Count */
+            count: number;
+        };
         /** POLineOut */
         POLineOut: {
             /**
@@ -1219,6 +1522,23 @@ export interface components {
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
         };
+        /** SourceRef */
+        SourceRef: {
+            /** Tool */
+            tool: string;
+            /**
+             * Args
+             * @default {}
+             */
+            args: {
+                [key: string]: unknown;
+            };
+            /**
+             * Rows
+             * @default 0
+             */
+            rows: number;
+        };
         /** StatementDetail */
         StatementDetail: {
             /**
@@ -1284,6 +1604,33 @@ export interface components {
              */
             processing: boolean;
         };
+        /** StatusEvent */
+        StatusEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "error" | "status";
+            /** Message */
+            message: string;
+        };
+        /** ToolEvent */
+        ToolEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool";
+            /** Tool */
+            tool: string;
+            /**
+             * Args
+             * @default {}
+             */
+            args: {
+                [key: string]: unknown;
+            };
+        };
         /** UnmatchedDebit */
         UnmatchedDebit: {
             /**
@@ -1339,6 +1686,24 @@ export interface components {
             invoice_id: string;
             /** Invoice Ids */
             invoice_ids: string[];
+        };
+        /** UrgentInvoice */
+        UrgentInvoice: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Vendor */
+            vendor: string;
+            /** Total */
+            total: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Status */
+            status: string;
         };
         /** UserAdminOut */
         UserAdminOut: {
@@ -1454,6 +1819,23 @@ export interface components {
             early_discount_pct: string | null;
             /** Early Discount Days */
             early_discount_days: number | null;
+        };
+        /** VendorRow */
+        VendorRow: {
+            /** Vendor */
+            vendor: string;
+            /** Invoices */
+            invoices: number;
+            /** Amount */
+            amount: string;
+            /** Exceptions */
+            exceptions: number;
+            /** Paid */
+            paid: number;
+            /** Disputed */
+            disputed: number;
+            /** Months */
+            months: number;
         };
         /**
          * VendorStatus
@@ -2398,6 +2780,226 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReconciliationReport"];
+                };
+            };
+        };
+    };
+    dashboard_reports_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    aging_reports_aging_get: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgingRow"][];
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exceptions_reports_exceptions_get: {
+        parameters: {
+            query?: {
+                reason?: string | null;
+                vendor?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExceptionRow"][];
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vendors_reports_vendors_get: {
+        parameters: {
+            query?: {
+                vendor?: string | null;
+                months?: number;
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorRow"][];
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_cost_reports_ai_cost_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostRow"][];
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agent_runs_reports_agent_runs_get: {
+        parameters: {
+            query?: {
+                agent?: string | null;
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Server-sent events, one ChatEvent each */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatEvent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
