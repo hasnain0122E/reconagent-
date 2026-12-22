@@ -33,8 +33,8 @@ test("a page needs a session", async ({ page }) => {
 // The sidebar shows each role only the pages the API lets it use (lib/roles.ts).
 const LINKS: Record<DemoRole, string[]> = {
   clerk: ["Upload", "Invoices", "Exceptions", "Emails"],
-  approver: ["Upload", "Invoices", "Exceptions", "Approvals", "Emails"],
-  manager: ["Upload", "Invoices", "Exceptions", "Approvals", "Emails", "Vendors"],
+  approver: ["Upload", "Invoices", "Exceptions", "Approvals", "Emails", "Bank"],
+  manager: ["Upload", "Invoices", "Exceptions", "Approvals", "Emails", "Bank", "Vendors"],
   admin: ["Invoices", "Rules", "Users"],
 };
 
