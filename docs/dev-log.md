@@ -60,3 +60,14 @@ they collided on the shared database session. Tool calls now run one at a time.
 - **The full demo passed** (`web/e2e/demo.spec.ts`, 2.9 min with real models): upload of a clean and
   a bad invoice, AI explanation in the exception queue, dispute, AI email draft, approver sends it
   (Mailtrap), approver approves the clean invoice, manager downloads the payment CSV.
+
+## Spec 07: bank reconciliation (2026-12-22)
+
+- **The sample CSV needs no AI.** Of its six lines, code matches one and suggests three; the two left
+  (the $3 near-match and the unknown card payment) have no candidate with exactly their amount, so
+  the assistant is not called.
+- **One real assistant run** (gpt-oss-20b on Groq): a payment 39 days late from "Northwind Paper
+  Company" was suggested for BNK-1002 with a short reason; 3 model calls, 2,491 + 397 tokens, $0.0006.
+  It stayed `suggested` until a person confirmed it.
+- **In the browser** (`web/e2e/bank.spec.ts`): import, the expected counts per tab, both candidates
+  of the ambiguous payment shown, confirm, report.
