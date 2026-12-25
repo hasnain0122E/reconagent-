@@ -50,3 +50,7 @@ def require_roles(*roles: Role) -> Callable[..., Awaitable[User]]:
         return user
 
     return guard
+
+
+# Explicit role dependency for routes open to every authenticated role (G-18).
+AnyRole = Annotated[User, Depends(require_roles(*Role))]

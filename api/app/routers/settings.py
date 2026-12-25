@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import ValidationError
 
-from app.auth.deps import CurrentUser, SessionDep, require_roles
+from app.auth.deps import AnyRole, SessionDep, require_roles
 from app.models import User
 from app.models.enums import Role
 from app.schemas.settings import RuleSettings, RuleSettingsUpdate
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 
 
 @router.get("")
-async def read_settings(_: CurrentUser, session: SessionDep) -> RuleSettings:
+async def read_settings(_: AnyRole, session: SessionDep) -> RuleSettings:
     """Any logged-in user can read the rules, because the UI explains limits with them."""
     return await get_rule_settings(session)
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.auth.deps import CurrentUser, SessionDep
+from app.auth.deps import AnyRole, SessionDep
 from app.models import GoodsReceipt, PurchaseOrder
 from app.models.enums import POStatus
 
@@ -57,7 +57,7 @@ class PurchaseOrderOut(_Out):
 
 @router.get("/{po_number}")
 async def get_purchase_order(
-    po_number: str, _: CurrentUser, session: SessionDep
+    po_number: str, _: AnyRole, session: SessionDep
 ) -> PurchaseOrderOut:
     stmt = (
         select(PurchaseOrder)

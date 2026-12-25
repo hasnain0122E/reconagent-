@@ -4,10 +4,10 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select
 
-from app.auth.deps import CurrentUser, SessionDep, require_roles
+from app.auth.deps import AnyRole, SessionDep, require_roles
 from app.domain.decisions import STAFF
 from app.models import EmailDraftRow, Invoice, User
-from app.models.enums import EmailStatus
+from app.models.enums import EmailStatus, Role
 from app.schemas.workflow import Accepted, EmailEdit, EmailOut
 from app.services import workflow
 from app.services.decisions import DecisionRefused
@@ -15,6 +15,7 @@ from app.services.emails import EmailRefused, edit_draft
 
 router = APIRouter(prefix="/emails", tags=["emails"])
 Staff = Annotated[User, Depends(require_roles(*STAFF))]
+EmailApprover = Annotated[User, Depends(require_roles(Role.APPROVER, Role.MANAGER))]
 
 
 async def _draft(session: SessionDep, email_id: uuid.UUID) -> EmailDraftRow:
@@ -26,7 +27,7 @@ async def _draft(session: SessionDep, email_id: uuid.UUID) -> EmailDraftRow:
 
 @router.get("")
 async def list_emails(
-    _: CurrentUser,
+    _: AnyRole,
     session: SessionDep,
     status_: Annotated[EmailStatus | None, Query(alias="status")] = None,
 ) -> list[EmailOut]:
@@ -52,7 +53,7 @@ async def update_email(
 
 @router.post("/{email_id}/approve-send", status_code=status.HTTP_202_ACCEPTED)
 async def approve_and_send(
-    email_id: uuid.UUID, user: CurrentUser, session: SessionDep, background: BackgroundTasks
+    email_id: uuid.UUID, user: EmailApprover, session: SessionDep, background: BackgroundTasks
 ) -> Accepted:
     """R-25: an approver approves the draft; the graph then sends it."""
     draft = await _draft(session, email_id)

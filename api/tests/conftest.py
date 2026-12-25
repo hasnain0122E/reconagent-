@@ -39,6 +39,7 @@ os.environ["LANGSMITH_TRACING"] = "false"
 get_settings.cache_clear()
 
 from app.agents import llm  # noqa: E402
+from app.auth.rate_limit import login_limiter  # noqa: E402
 from app.auth.security import create_access_token  # noqa: E402
 from app.db import get_session  # noqa: E402
 from app.graphs import invoice_graph, reconcile_graph, reconcile_runtime, runtime  # noqa: E402
@@ -206,6 +207,13 @@ async def session(_connection: AsyncConnection) -> AsyncIterator[AsyncSession]:
             yield test_session
     finally:
         await transaction.rollback()
+
+
+@pytest.fixture(autouse=True)
+def _reset_login_limiter() -> Iterator[None]:
+    login_limiter.reset()
+    yield
+    login_limiter.reset()
 
 
 @pytest.fixture

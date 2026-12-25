@@ -16,6 +16,7 @@ from app.db import get_session
 from app.graphs import reconcile_graph, reconcile_runtime, runtime
 from app.graphs.checkpointer import open_checkpointer
 from app.graphs.invoice_graph import build_graph
+from app.logging_config import RequestIdMiddleware, configure_logging
 from app.routers import (
     approvals,
     auth,
@@ -61,8 +62,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     reconcile_runtime.set_graph(None)
 
 
+configure_logging()
 app = FastAPI(title="ReconAgent API", lifespan=lifespan)
 
+app.add_middleware(RequestIdMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origin_list,
