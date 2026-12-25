@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -24,7 +25,8 @@ import { money } from "@/lib/format";
 
 type User = Schemas["UserAdminOut"];
 const ROLES: Role[] = ["clerk", "approver", "manager", "admin"];
-const selectClass = "h-8 rounded-lg border bg-background px-2 text-sm";
+const selectClass =
+  "h-8 rounded-lg border border-input bg-background px-2.5 text-sm capitalize text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40";
 
 function useSaveUser() {
   const client = useQueryClient();
@@ -41,12 +43,21 @@ function useSaveUser() {
 function CreateUser() {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ email: "", name: "", role: "clerk" as Role, password: "", approval_limit: "" });
+  const [form, setForm] = useState({
+    email: "",
+    name: "",
+    role: "clerk" as Role,
+    password: "",
+    approval_limit: "",
+  });
   const create = useMutation({
     mutationFn: async () =>
       must(
         await api.POST("/users", {
-          body: { ...form, approval_limit: form.approval_limit === "" ? null : form.approval_limit },
+          body: {
+            ...form,
+            approval_limit: form.approval_limit === "" ? null : form.approval_limit,
+          },
         }),
       ),
     onSuccess: () => {
@@ -56,31 +67,34 @@ function CreateUser() {
       void client.invalidateQueries({ queryKey: ["users"] });
     },
   });
-  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm({ ...form, [key]: event.target.value });
+  const set =
+    (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm({ ...form, [key]: event.target.value });
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>New user</DialogTrigger>
+      <DialogTrigger render={<Button />}>
+        <Plus aria-hidden="true" /> New user
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New user</DialogTitle>
         </DialogHeader>
         <form
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-3.5"
           onSubmit={(event) => {
             event.preventDefault();
             create.mutate();
           }}
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-email">Email</Label>
             <Input id="new-email" type="email" required value={form.email} onChange={set("email")} />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-name">Name</Label>
             <Input id="new-name" required value={form.name} onChange={set("name")} />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-role">Role</Label>
             <select id="new-role" className={selectClass} value={form.role} onChange={set("role")}>
               {ROLES.map((role) => (
@@ -90,14 +104,27 @@ function CreateUser() {
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-password">Starting password (8+ characters)</Label>
-            <Input id="new-password" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={set("password")} />
+            <Input
+              id="new-password"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={form.password}
+              onChange={set("password")}
+            />
           </div>
           {form.role === "approver" && (
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="new-limit">Approval limit (empty: the rule setting)</Label>
-              <Input id="new-limit" inputMode="decimal" value={form.approval_limit} onChange={set("approval_limit")} />
+              <Input
+                id="new-limit"
+                inputMode="decimal"
+                value={form.approval_limit}
+                onChange={set("approval_limit")}
+              />
             </div>
           )}
           <DialogFooter>
@@ -118,8 +145,8 @@ function Row({ user }: { user: User }) {
   return (
     <TableRow className={user.is_active ? "" : "opacity-60"}>
       <TableCell>
-        <p className="font-medium">{user.name}</p>
-        <p className="text-xs text-muted-foreground">{user.email}</p>
+        <p className="font-medium text-foreground">{user.name}</p>
+        <p className="font-mono text-xs text-muted-foreground">{user.email}</p>
       </TableCell>
       <TableCell>
         <select
@@ -128,7 +155,9 @@ function Row({ user }: { user: User }) {
           value={user.role}
           disabled={self || save.isPending}
           title={self ? "You cannot change your own role" : undefined}
-          onChange={(event) => save.mutate({ id: user.id, change: { role: event.target.value as Role } })}
+          onChange={(event) =>
+            save.mutate({ id: user.id, change: { role: event.target.value as Role } })
+          }
         >
           {ROLES.map((role) => (
             <option key={role} value={role}>
@@ -137,8 +166,10 @@ function Row({ user }: { user: User }) {
           ))}
         </select>
       </TableCell>
-      <TableCell className="tabular-nums">{user.role === "approver" ? money(user.approval_limit ?? null, "USD") : "—"}</TableCell>
-      <TableCell>
+      <TableCell className="font-mono text-xs tabular-nums">
+        {user.role === "approver" ? money(user.approval_limit ?? null, "USD") : "—"}
+      </TableCell>
+      <TableCell className="text-right">
         <Button
           size="sm"
           variant="outline"
@@ -154,23 +185,26 @@ function Row({ user }: { user: User }) {
 }
 
 export default function UsersPage() {
-  const { data } = useQuery({ queryKey: ["users"], queryFn: async () => must(await api.GET("/users")) });
+  const { data } = useQuery({
+    queryKey: ["users"],
+    queryFn: async () => must(await api.GET("/users")),
+  });
   return (
     <>
-      <PageHeader title="Users" description="Roles decide what each person may do.">
+      <PageHeader title="Users" description="Roles decide what each person may view, edit, and approve.">
         <CreateUser />
       </PageHeader>
       {!data ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>User</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Approval limit</TableHead>
-                <TableHead>Access</TableHead>
+                <TableHead className="text-right">Access</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

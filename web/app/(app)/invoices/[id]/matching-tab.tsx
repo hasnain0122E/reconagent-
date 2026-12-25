@@ -1,3 +1,5 @@
+import { CheckCircle2 } from "lucide-react";
+
 import type { InvoiceDetail } from "@/lib/api";
 import { money, words } from "@/lib/format";
 
@@ -15,62 +17,85 @@ type LineMatch = {
 
 const PRICE = new Set(["PRICE_VARIANCE"]);
 const QTY = new Set(["QTY_EXCEEDS_RECEIPT", "PO_EXHAUSTED"]);
-const bad = "bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-200 font-medium";
+const bad = "bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 font-semibold";
 
-/** Each invoice line next to its PO line and what was received. Failed cells are red. */
+/** Each invoice line next to its PO line and what was received. Failed cells are highlighted. */
 export function MatchingTab({ invoice }: { invoice: InvoiceDetail }) {
   const match = invoice.match_result;
-  if (!match) return <p className="pt-2 text-sm text-muted-foreground">Not checked yet.</p>;
+  if (!match) return <p className="pt-3 text-sm text-muted-foreground">Not checked yet.</p>;
   const details = match.details as { line_results?: LineMatch[]; expected_total?: string | null };
   const lines = details.line_results ?? [];
   const currency = invoice.currency;
+  const totalBad = match.reason_codes.includes("TOTAL_VARIANCE");
+
   return (
     <div className="flex flex-col gap-4 pt-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {match.passed ? (
-          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900">All checks passed</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+            <CheckCircle2 className="size-3.5" aria-hidden="true" />
+            All checks passed
+          </span>
         ) : (
           match.reason_codes.map((code) => (
-            <span key={code} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+            <span
+              key={code}
+              className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200"
+            >
               {words(code)}
             </span>
           ))
         )}
       </div>
+
       {lines.length > 0 && (
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left">
+            <thead className="border-b bg-slate-50/80 text-left text-xs text-muted-foreground">
               <tr>
-                <th className="p-2">Line</th>
-                <th className="p-2 text-right">Invoice qty</th>
-                <th className="p-2 text-right">Received</th>
-                <th className="p-2 text-right">Already invoiced</th>
-                <th className="p-2 text-right">Invoice price</th>
-                <th className="p-2 text-right">PO price</th>
+                <th className="px-3 py-2.5 font-medium">Line</th>
+                <th className="px-3 py-2.5 text-right font-medium">Invoice qty</th>
+                <th className="px-3 py-2.5 text-right font-medium">Received</th>
+                <th className="px-3 py-2.5 text-right font-medium">Prior inv.</th>
+                <th className="px-3 py-2.5 text-right font-medium">Inv. price</th>
+                <th className="px-3 py-2.5 text-right font-medium">PO price</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y">
               {lines.map((line) => {
                 const priceBad = line.reason_codes.some((code) => PRICE.has(code));
                 const qtyBad = line.reason_codes.some((code) => QTY.has(code));
                 return (
-                  <tr key={line.line_no} className="border-t">
-                    <td className="p-2">
-                      <p>{line.line_no}. {line.description ?? "—"}</p>
+                  <tr key={line.line_no}>
+                    <td className="px-3 py-2.5">
+                      <p className="font-medium text-foreground">
+                        {line.line_no}. {line.description ?? "—"}
+                      </p>
                       {line.po_line_no === null ? (
-                        <p className="text-xs text-red-700">Not on the purchase order</p>
+                        <p className="mt-0.5 text-xs text-rose-700">Not on the purchase order</p>
                       ) : (
                         line.reason_codes.length > 0 && (
-                          <p className="text-xs text-amber-700">{line.reason_codes.map(words).join(", ")}</p>
+                          <p className="mt-0.5 text-xs text-amber-800">
+                            {line.reason_codes.map(words).join(", ")}
+                          </p>
                         )
                       )}
                     </td>
-                    <td className={`p-2 text-right tabular-nums ${qtyBad ? bad : ""}`}>{line.qty ?? "—"}</td>
-                    <td className="p-2 text-right tabular-nums">{line.qty_received ?? "—"}</td>
-                    <td className="p-2 text-right tabular-nums">{line.qty_already_invoiced ?? "—"}</td>
-                    <td className={`p-2 text-right tabular-nums ${priceBad ? bad : ""}`}>{money(line.unit_price, currency)}</td>
-                    <td className="p-2 text-right tabular-nums">{money(line.po_unit_price, currency)}</td>
+                    <td className={`px-3 py-2.5 text-right font-mono text-xs tabular-nums ${qtyBad ? bad : ""}`}>
+                      {line.qty ?? "—"}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                      {line.qty_received ?? "—"}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                      {line.qty_already_invoiced ?? "—"}
+                    </td>
+                    <td className={`px-3 py-2.5 text-right font-mono text-xs tabular-nums ${priceBad ? bad : ""}`}>
+                      {money(line.unit_price, currency)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                      {money(line.po_unit_price, currency)}
+                    </td>
                   </tr>
                 );
               })}
@@ -78,10 +103,28 @@ export function MatchingTab({ invoice }: { invoice: InvoiceDetail }) {
           </table>
         </div>
       )}
+
       {details.expected_total && (
-        <p className={`text-sm ${match.reason_codes.includes("TOTAL_VARIANCE") ? "text-red-700" : ""}`}>
-          Invoice total {money(invoice.total, currency)} · expected from the PO {money(details.expected_total, currency)}
-        </p>
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+            totalBad
+              ? "border-rose-200 bg-rose-50 text-rose-800"
+              : "border-border bg-muted/40 text-muted-foreground"
+          }`}
+        >
+          <span>
+            Invoice total{" "}
+            <strong className="font-mono font-semibold text-foreground">
+              {money(invoice.total, currency)}
+            </strong>
+          </span>
+          <span>
+            Expected from PO{" "}
+            <strong className="font-mono font-semibold text-foreground">
+              {money(details.expected_total, currency)}
+            </strong>
+          </span>
+        </div>
       )}
     </div>
   );

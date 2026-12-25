@@ -1,12 +1,12 @@
 "use client";
 
-import { Loader2, Send } from "lucide-react";
+import { ArrowUpRight, Loader2, MessageSquareText, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 import { type Schemas, toApiError } from "@/lib/api";
 import { words } from "@/lib/format";
 
@@ -74,7 +74,7 @@ async function streamChat(message: string, onEvent: (event: ChatEvent) => void):
 function ResultTable({ rows }: { rows: Record<string, unknown>[] }) {
   const columns = Object.keys(rows[0] ?? {});
   return (
-    <div className="mt-3 max-h-80 overflow-auto rounded-md border">
+    <div className="mt-3.5 max-h-80 overflow-auto rounded-lg border bg-background">
       <Table>
         <TableHeader>
           <TableRow>
@@ -87,7 +87,7 @@ function ResultTable({ rows }: { rows: Record<string, unknown>[] }) {
           {rows.map((row, index) => (
             <TableRow key={index}>
               {columns.map((column) => (
-                <TableCell key={column} className="tabular-nums">
+                <TableCell key={column} className="font-mono text-xs tabular-nums">
                   {row[column] === null || row[column] === undefined ? "—" : String(row[column])}
                 </TableCell>
               ))}
@@ -103,15 +103,19 @@ function Sources({ answer }: { answer: Answer }) {
   const sources = answer.sources ?? [];
   if (sources.length === 0) return null;
   return (
-    <details className="mt-3 text-xs" data-testid="sources">
-      <summary className="cursor-pointer text-muted-foreground">Sources ({sources.length})</summary>
-      <ul className="mt-2 flex flex-col gap-1">
+    <details className="mt-3.5 border-t border-border/60 pt-2.5 text-xs" data-testid="sources">
+      <summary className="cursor-pointer font-medium text-muted-foreground hover:text-foreground">
+        Sources ({sources.length})
+      </summary>
+      <ul className="mt-2 flex flex-col gap-1.5 rounded-lg bg-muted/50 px-3 py-2">
         {sources.map((source, index) => (
-          <li key={index}>
-            <span className="font-medium">{TOOL_NAMES[source.tool] ?? source.tool}</span>
+          <li key={index} className="flex flex-wrap items-center gap-1.5">
+            <span className="font-medium text-foreground">
+              {TOOL_NAMES[source.tool] ?? source.tool}
+            </span>
             <span className="text-muted-foreground">
-              {" "}
-              · {argsText(source.args ?? {})} · {source.rows ?? 0} rows
+              · {argsText(source.args ?? {})} ·{" "}
+              <span className="font-mono">{source.rows ?? 0} rows</span>
             </span>
           </li>
         ))}
@@ -122,29 +126,45 @@ function Sources({ answer }: { answer: Answer }) {
 
 function AnswerView({ turn, busy }: { turn: Turn; busy: boolean }) {
   const { answer } = turn;
-  if (turn.error) return <p className="text-sm text-destructive">{turn.error}</p>;
+  if (turn.error) {
+    return (
+      <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        {turn.error}
+      </p>
+    );
+  }
   if (!answer) {
     const last = turn.tools.at(-1);
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="chat-progress">
-        {busy && <Loader2 className="size-4 animate-spin" />}
-        {last ? `Reading ${TOOL_NAMES[last.tool] ?? last.tool} (${argsText(last.args ?? {})})` : "Thinking"}
+      <p
+        className="flex items-center gap-2 text-sm text-muted-foreground"
+        data-testid="chat-progress"
+      >
+        {busy && <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />}
+        {last
+          ? `Reading ${TOOL_NAMES[last.tool] ?? last.tool} (${argsText(last.args ?? {})})`
+          : "Thinking…"}
       </p>
     );
   }
   return (
     <div data-testid="chat-answer">
-      {answer.refused && (
-        <span className="mb-1 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold">
-          Not something I can do
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-indigo-800 ring-1 ring-inset ring-indigo-200">
+          AI
         </span>
-      )}
-      {answer.grounded === false && !answer.refused && (
-        <span className="mb-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-          Not verified
-        </span>
-      )}
-      <p className="text-sm leading-relaxed">{answer.answer_text}</p>
+        {answer.refused && (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
+            Not something I can do
+          </span>
+        )}
+        {answer.grounded === false && !answer.refused && (
+          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+            Not verified
+          </span>
+        )}
+      </div>
+      <p className="text-sm leading-relaxed text-foreground">{answer.answer_text}</p>
       {answer.table && answer.table.length > 0 && <ResultTable rows={answer.table} />}
       <Sources answer={answer} />
     </div>
@@ -178,9 +198,14 @@ export default function AssistantPage() {
         else if (event.type === "error") update((turn) => ({ ...turn, error: event.message }));
       });
     } catch (error) {
-      update((turn) => ({ ...turn, error: error instanceof Error ? error.message : "Request failed" }));
+      update((turn) => ({
+        ...turn,
+        error: error instanceof Error ? error.message : "Request failed",
+      }));
     } finally {
-      update((turn) => (turn.answer || turn.error ? turn : { ...turn, error: "No answer arrived" }));
+      update((turn) =>
+        turn.answer || turn.error ? turn : { ...turn, error: "No answer arrived" },
+      );
       setBusy(false);
     }
   }
@@ -189,31 +214,63 @@ export default function AssistantPage() {
     <>
       <PageHeader
         title="Assistant"
-        description="Ask about invoices, exceptions, vendors, aging and AI cost. It only reads reports."
-      />
-      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        description="Ask plain-English questions about invoices, exceptions, vendors, aging, and AI cost."
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+          <ShieldCheck className="size-3.5" aria-hidden="true" />
+          Read-only reports · Verified numbers
+        </span>
+      </PageHeader>
+      <div className="mx-auto flex max-w-3xl flex-col gap-5">
         {turns.length === 0 && (
-          <div className="flex flex-wrap gap-2" data-testid="examples">
-            {EXAMPLES.map((example) => (
-              <Button key={example} variant="outline" size="sm" onClick={() => ask(example)}>
-                {example}
-              </Button>
-            ))}
+          <div className="rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="mb-4 flex items-center gap-2.5">
+              <div
+                className="flex size-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80"
+                aria-hidden="true"
+              >
+                <MessageSquareText className="size-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">Insights analyst</p>
+                <p className="text-xs text-muted-foreground">
+                  Every figure is queried through fixed read-only tools and cited below the answer.
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2" data-testid="examples">
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => ask(example)}
+                  className="group flex items-start justify-between gap-2 rounded-xl border border-border/80 bg-background/60 p-3.5 text-left text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-accent/50"
+                >
+                  <span className="leading-snug">{example}</span>
+                  <ArrowUpRight
+                    className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         )}
+
         {turns.map((turn) => (
-          <div key={turn.id} className="flex flex-col gap-2">
-            <div className="self-end rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">
+          <div key={turn.id} className="flex flex-col gap-2.5">
+            <div className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground shadow-xs">
               {turn.question}
             </div>
-            <div className="rounded-lg border bg-card px-4 py-3">
+            <div className="rounded-2xl rounded-bl-sm border bg-card px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
               <AnswerView turn={turn} busy={busy} />
             </div>
           </div>
         ))}
         <div ref={end} />
+
         <form
-          className="sticky bottom-4 flex items-end gap-2 rounded-lg border bg-background p-2 shadow-sm"
+          className="sticky bottom-4 flex items-end gap-2 rounded-xl border border-border bg-card p-2.5 shadow-[0_6px_24px_rgba(15,23,42,0.08)]"
           onSubmit={(event) => {
             event.preventDefault();
             void ask(text);
@@ -228,11 +285,11 @@ export default function AssistantPage() {
                 void ask(text);
               }
             }}
-            placeholder="Ask a question"
+            placeholder="Ask about vendors, exceptions, aging, or AI spend…"
             aria-label="Question"
             maxLength={1000}
             rows={1}
-            className="min-h-10 resize-none border-0 shadow-none focus-visible:ring-0"
+            className="min-h-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
           />
           <Button type="submit" size="icon" disabled={busy || !text.trim()} aria-label="Send">
             {busy ? <Loader2 className="animate-spin" /> : <Send />}
