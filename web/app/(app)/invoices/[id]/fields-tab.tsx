@@ -13,24 +13,27 @@ import { useRefreshInvoices } from "@/lib/decisions";
 type FieldName = Exclude<NonNullable<Schemas["FieldsIn"]["confirmed_fields"]>[number], "lines">;
 type Line = { description: string; qty: string; unit_price: string; line_total: string };
 
-const FIELDS: { name: FieldName; label: string; type?: string }[] = [
+const FIELDS: { name: FieldName; label: string; type?: string; mono?: boolean }[] = [
   { name: "vendor_name", label: "Vendor name" },
-  { name: "vendor_tax_id", label: "Vendor tax ID" },
-  { name: "invoice_number", label: "Invoice number" },
-  { name: "po_number", label: "PO number" },
+  { name: "vendor_tax_id", label: "Vendor tax ID", mono: true },
+  { name: "invoice_number", label: "Invoice number", mono: true },
+  { name: "po_number", label: "PO number", mono: true },
   { name: "invoice_date", label: "Invoice date", type: "date" },
   { name: "due_date", label: "Due date", type: "date" },
-  { name: "currency", label: "Currency" },
-  { name: "subtotal", label: "Subtotal" },
-  { name: "tax", label: "Tax" },
-  { name: "total", label: "Total" },
+  { name: "currency", label: "Currency", mono: true },
+  { name: "subtotal", label: "Subtotal", mono: true },
+  { name: "tax", label: "Tax", mono: true },
+  { name: "total", label: "Total", mono: true },
 ];
 const LOW_CONFIDENCE = 0.8; // R-06: the same threshold as domain/confidence.py
 
 const text = (value: unknown) => (value === null || value === undefined ? "" : String(value));
 
 function startValues(invoice: InvoiceDetail): Record<FieldName, string> {
-  return Object.fromEntries(FIELDS.map(({ name }) => [name, text(invoice[name])])) as Record<FieldName, string>;
+  return Object.fromEntries(FIELDS.map(({ name }) => [name, text(invoice[name])])) as Record<
+    FieldName,
+    string
+  >;
 }
 
 function startLines(invoice: InvoiceDetail): Line[] {
@@ -49,7 +52,8 @@ export function FieldsTab({ invoice, editable }: { invoice: InvoiceDetail; edita
   const [confirmed, setConfirmed] = useState<Set<FieldName>>(new Set());
   const refresh = useRefreshInvoices();
   const confidence = (invoice.field_confidence ?? {}) as Record<string, number>;
-  const unsure = (name: string) => typeof confidence[name] === "number" && confidence[name] < LOW_CONFIDENCE;
+  const unsure = (name: string) =>
+    typeof confidence[name] === "number" && confidence[name] < LOW_CONFIDENCE;
   const initial = startValues(invoice);
   const linesChanged = JSON.stringify(lines) !== JSON.stringify(startLines(invoice));
 
@@ -90,87 +94,107 @@ export function FieldsTab({ invoice, editable }: { invoice: InvoiceDetail; edita
 
   return (
     <form
-      className="flex flex-col gap-4 pt-2"
+      className="flex flex-col gap-5 pt-2"
       onSubmit={(event) => {
         event.preventDefault();
         save.mutate();
       }}
     >
       {!editable && (
-        <p className="text-sm text-muted-foreground">Fields can be changed when the invoice waits for a fix.</p>
+        <p className="rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          Fields are read-only unless the invoice is waiting for a manual fix.
+        </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {FIELDS.map(({ name, label, type }) => (
-          <div key={name} className="flex flex-col gap-1">
-            <Label htmlFor={name}>
-              {label}
-              {unsure(name) && (
-                <span className="ml-1 text-xs font-normal text-amber-700">
-                  ({Math.round(confidence[name] * 100)}% sure)
-                </span>
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        {FIELDS.map(({ name, label, type, mono }) => {
+          const highlight = unsure(name) && !confirmed.has(name) && values[name] === initial[name];
+          return (
+            <div key={name} className="flex flex-col gap-1.5">
+              <Label htmlFor={name} className="text-xs text-muted-foreground">
+                {label}
+                {unsure(name) && (
+                  <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+                    {Math.round(confidence[name] * 100)}% sure
+                  </span>
+                )}
+              </Label>
+              <Input
+                id={name}
+                type={type ?? "text"}
+                value={values[name]}
+                disabled={!editable}
+                className={`${mono ? "font-mono text-xs" : ""} ${
+                  highlight ? "border-amber-400 bg-amber-50/70 dark:bg-amber-950/50" : ""
+                }`}
+                onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+              />
+              {editable && unsure(name) && values[name] === initial[name] && (
+                <label className="flex cursor-pointer items-center gap-1.5 text-xs text-amber-800">
+                  <input
+                    type="checkbox"
+                    className="accent-amber-600"
+                    checked={confirmed.has(name)}
+                    onChange={(event) => {
+                      const next = new Set(confirmed);
+                      if (event.target.checked) next.add(name);
+                      else next.delete(name);
+                      setConfirmed(next);
+                    }}
+                  />
+                  I checked this against the document
+                </label>
               )}
-            </Label>
-            <Input
-              id={name}
-              type={type ?? "text"}
-              value={values[name]}
-              disabled={!editable}
-              className={unsure(name) && !confirmed.has(name) && values[name] === initial[name] ? "border-amber-400 bg-amber-50 dark:bg-amber-950" : ""}
-              onChange={(event) => setValues({ ...values, [name]: event.target.value })}
-            />
-            {editable && unsure(name) && values[name] === initial[name] && (
-              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={confirmed.has(name)}
-                  onChange={(event) => {
-                    const next = new Set(confirmed);
-                    if (event.target.checked) next.add(name);
-                    else next.delete(name);
-                    setConfirmed(next);
-                  }}
-                />
-                I checked this against the document
-              </label>
-            )}
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left text-muted-foreground">
-            <tr>
-              <th className="p-1">#</th>
-              <th className="p-1">Description</th>
-              <th className="p-1">Qty</th>
-              <th className="p-1">Unit price</th>
-              <th className="p-1">Line total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lines.map((line, index) => (
-              <tr key={index}>
-                <td className="p-1 text-muted-foreground">{index + 1}</td>
-                {(["description", "qty", "unit_price", "line_total"] as const).map((key) => (
-                  <td key={key} className="p-1">
-                    <Input
-                      aria-label={`Line ${index + 1} ${key.replace("_", " ")}`}
-                      value={line[key]}
-                      disabled={!editable}
-                      inputMode={key === "description" ? undefined : "decimal"}
-                      onChange={(event) =>
-                        setLines(lines.map((row, i) => (i === index ? { ...row, [key]: event.target.value } : row)))
-                      }
-                    />
-                  </td>
-                ))}
+
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-semibold text-foreground">Line items ({lines.length})</p>
+        <div className="overflow-x-auto rounded-lg border">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-slate-50/80 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-2.5 py-2 font-medium">#</th>
+                <th className="px-2.5 py-2 font-medium">Description</th>
+                <th className="px-2.5 py-2 font-medium">Qty</th>
+                <th className="px-2.5 py-2 font-medium">Unit price</th>
+                <th className="px-2.5 py-2 font-medium">Line total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y">
+              {lines.map((line, index) => (
+                <tr key={index}>
+                  <td className="px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+                    {index + 1}
+                  </td>
+                  {(["description", "qty", "unit_price", "line_total"] as const).map((key) => (
+                    <td key={key} className="p-1.5">
+                      <Input
+                        aria-label={`Line ${index + 1} ${key.replace("_", " ")}`}
+                        value={line[key]}
+                        disabled={!editable}
+                        className={key === "description" ? "text-xs" : "font-mono text-xs"}
+                        inputMode={key === "description" ? undefined : "decimal"}
+                        onChange={(event) =>
+                          setLines(
+                            lines.map((row, i) =>
+                              i === index ? { ...row, [key]: event.target.value } : row,
+                            ),
+                          )
+                        }
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
+
       {editable && (
-        <div className="flex justify-end">
+        <div className="flex justify-end border-t pt-3">
           <Button type="submit" disabled={!dirty || save.isPending}>
             {save.isPending ? "Saving…" : "Save and check again"}
           </Button>

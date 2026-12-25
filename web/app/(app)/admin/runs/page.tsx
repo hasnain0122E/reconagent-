@@ -32,7 +32,7 @@ function Filter({
 }) {
   return (
     <Select value={value} onValueChange={(next) => onChange(next ?? ALL)}>
-      <SelectTrigger className="w-48" aria-label={label}>
+      <SelectTrigger className="w-48 bg-card" aria-label={label}>
         <SelectValue>{value === ALL ? `All ${label.toLowerCase()}` : words(value)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -66,16 +66,19 @@ export default function AgentRunsPage() {
 
   return (
     <>
-      <PageHeader title="Agent runs" description="Every model call: tokens, cost and result. Newest first, up to 500.">
+      <PageHeader
+        title="Agent runs"
+        description="Every model call: tokens, cost, status, and LangSmith trace links. Newest first, up to 500."
+      >
         <Filter label="Agents" value={agent} options={AGENTS} onChange={setAgent} />
         <Filter label="Statuses" value={status} options={statuses} onChange={setStatus} />
       </PageHeader>
       {!runs.data ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       ) : runs.data.length === 0 ? (
         <EmptyState title="No agent runs match these filters" />
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <Table data-testid="agent-runs">
             <TableHeader>
               <TableRow>
@@ -93,31 +96,48 @@ export default function AgentRunsPage() {
             <TableBody>
               {runs.data.map((run) => (
                 <TableRow key={run.id}>
-                  <TableCell className="whitespace-nowrap">{moment(run.started_at)}</TableCell>
-                  <TableCell>
-                    {words(run.agent)}
-                    {run.graph && <span className="text-xs text-muted-foreground"> · {run.graph}</span>}
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                    {moment(run.started_at)}
                   </TableCell>
-                  <TableCell className="text-xs">{run.model}</TableCell>
+                  <TableCell>
+                    <span className="font-medium text-foreground">{words(run.agent)}</span>
+                    {run.graph && (
+                      <span className="text-xs text-muted-foreground"> · {run.graph}</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    {run.model}
+                  </TableCell>
                   <TableCell>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-xs font-medium ${
-                        run.status === "ok" ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${
+                        run.status === "ok"
+                          ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                          : "bg-rose-50 text-rose-700 ring-rose-200"
                       }`}
                     >
                       {words(run.status)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{run.tokens_in}</TableCell>
-                  <TableCell className="text-right tabular-nums">{run.tokens_out}</TableCell>
-                  <TableCell className="text-right tabular-nums">{costText(run.cost_usd)}</TableCell>
+                  <TableCell className="text-right font-mono text-xs tabular-nums">
+                    {run.tokens_in}
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-xs tabular-nums">
+                    {run.tokens_out}
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-xs font-medium tabular-nums">
+                    {costText(run.cost_usd)}
+                  </TableCell>
                   <TableCell>
                     {run.invoice_id ? (
-                      <Link href={`/invoices/${run.invoice_id}`} className="text-sm hover:underline">
+                      <Link
+                        href={`/invoices/${run.invoice_id}`}
+                        className="text-xs font-medium text-primary hover:underline"
+                      >
                         Open
                       </Link>
                     ) : (
-                      "—"
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -126,12 +146,12 @@ export default function AgentRunsPage() {
                         href={run.trace_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-sm hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                       >
-                        Trace <ExternalLink className="size-3" />
+                        Trace <ExternalLink className="size-3" aria-hidden="true" />
                       </a>
                     ) : (
-                      "—"
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
                 </TableRow>

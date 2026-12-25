@@ -29,17 +29,35 @@ function Row({ item }: { item: Item }) {
   return (
     <TableRow>
       <TableCell className="font-medium">
-        <Link href={`/invoices/${invoice.id}`} className="hover:underline">
+        <Link
+          href={`/invoices/${invoice.id}`}
+          className="text-foreground transition-colors hover:text-primary hover:underline"
+        >
           {invoice.vendor_name ?? "Unknown vendor"}
         </Link>
-        <p className="text-xs text-muted-foreground">{invoice.invoice_number}</p>
+        <p className="font-mono text-xs text-muted-foreground">{invoice.invoice_number}</p>
       </TableCell>
-      <TableCell>{day(invoice.due_date)}</TableCell>
-      <TableCell className="text-right tabular-nums">{amount}</TableCell>
-      <TableCell>{item.approvals > 0 ? `${item.approvals} of 2` : "—"}</TableCell>
+      <TableCell className="text-muted-foreground">{day(invoice.due_date)}</TableCell>
+      <TableCell className="text-right font-mono text-xs font-semibold text-foreground tabular-nums">
+        {amount}
+      </TableCell>
+      <TableCell>
+        {item.approvals > 0 ? (
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200">
+            {item.approvals} of 2
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
-          <GuardedButton option={option} size="sm" disabled={decision.isPending} onClick={() => setDialog("approve")}>
+          <GuardedButton
+            option={option}
+            size="sm"
+            disabled={decision.isPending}
+            onClick={() => setDialog("approve")}
+          >
             Approve {amount}
           </GuardedButton>
           <GuardedButton
@@ -113,19 +131,19 @@ export default function ApprovalsPage() {
         }
       >
         {canExportPayments(user.role) && (
-          <Button variant="outline" onClick={downloadPayments}>
-            <Download aria-hidden /> Payment CSV
+          <Button variant="outline" size="sm" onClick={downloadPayments}>
+            <Download aria-hidden="true" /> Payment CSV
           </Button>
         )}
       </PageHeader>
       {isPending ? (
-        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-56 w-full rounded-xl" />
       ) : shown.length === 0 ? (
         <EmptyState title="Nothing waiting for you">
           {others.length > 0 && `${others.length} invoices wait for someone else.`}
         </EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <Table>
             <TableHeader>
               <TableRow>
@@ -145,7 +163,11 @@ export default function ApprovalsPage() {
         </div>
       )}
       {others.length > 0 && (
-        <Button variant="link" className="mt-2 px-0" onClick={() => setShowAll(!showAll)}>
+        <Button
+          variant="link"
+          className="mt-3 px-0 text-xs text-muted-foreground hover:text-primary"
+          onClick={() => setShowAll(!showAll)}
+        >
           {showAll ? "Hide" : "Show"} {others.length} invoices waiting for someone else
         </Button>
       )}
