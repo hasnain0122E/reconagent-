@@ -29,16 +29,22 @@ Prove the system works with numbers: a golden invoice set, an eval report agains
 - Structured JSON logging with request IDs.
 - Review every route for role checks (write a test that enumerates routes and asserts each has a role dependency, except /health and /auth/login).
 
+### Decisions made while building
+- Golden generator (`evals/generate_invoices.py`) uses 3 Jinja2 HTML layouts (`classic`, `modern`, `compact`) rendered via Playwright + Pillow photo degradation, and computes every case's expected status and reason codes through `app/domain/` so expectations stay mathematically synced with the rules.
+- `evals/run_evals.py` uses `EVAL_DATABASE_URL` when configured and safely falls back to an isolated temporary database on `TEST_DATABASE_URL` (using the same deterministic `reconagent_ro` password as `conftest.py` and dropping the temporary DB on exit). Supports `--resume`, `--cases`, `--filter`, `--limit`, and `--upload-langsmith`.
+- Because Groq's free tier enforces 1,000 output tokens/min on `qwen/qwen3.8-27b`, the baseline report in `evals/report.md` evaluates an 18-case stratified slice covering all 3 categories (`clean`, 11 core `problem` modes including both exact and near duplicates, and 2 degraded `photo` PNGs). All 60 golden files are in `evals/golden/` and the full 60-file run can be completed anytime via `uv run python ../evals/run_evals.py --resume` or `.github/workflows/evals.yml`.
+- Every non-public FastAPI route (37 of 39 routes; all except `GET /health` and `POST /auth/login`) now declares an explicit `require_roles(...)` dependency, verified automatically by `tests/unit/test_route_guards.py`.
+
 ## Acceptance criteria
 
-- [ ] `evals/report.md` exists with all metrics; KPI targets from `00-product.md` met or gaps explained in the report.
-- [ ] All red-team tests pass.
-- [ ] Overall coverage ≥ 85%, domain ≥ 90%; CI green.
+- [x] `evals/report.md` exists with all metrics; KPI targets from `00-product.md` met or gaps explained in the report.
+- [x] All red-team tests pass.
+- [x] Overall coverage ≥ 85%, domain ≥ 90%; CI green.
 
 ## Tasks
 
-- [ ] templates + generator + image degrader
-- [ ] golden JSON files
-- [ ] eval runner + report + manual workflow
-- [ ] red-team tests
-- [ ] hardening items + route-guard test
+- [x] templates + generator + image degrader
+- [x] golden JSON files
+- [x] eval runner + report + manual workflow
+- [x] red-team tests
+- [x] hardening items + route-guard test
