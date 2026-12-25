@@ -45,8 +45,8 @@ A public demo link that anyone can log into with demo accounts. No Docker, no AW
 
 ## Tasks
 
-- [ ] Neon main: migrate + seed
+- [x] Neon main: migrate + seed
 - [ ] Render service + env vars
 - [ ] Vercel project + env vars
-- [ ] reset_demo script
+- [x] reset_demo script
 - [ ] README + demo video

@@ -136,7 +136,8 @@ function VendorDialog({ vendor, onClose }: { vendor: Vendor | "new"; onClose: ()
                 onChange={set("status")}
               >
                 <option value="active">active</option>
-                <option value="blocked">blocked</option>
+                <option value="inactive">inactive</option>
+                <option value="on_hold">on_hold</option>
               </select>
             </div>
             <div className="flex flex-col gap-1.5">

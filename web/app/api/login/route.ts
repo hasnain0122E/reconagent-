@@ -12,12 +12,20 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ code: "invalid", message: "Email and password are required" }, { status: 422 });
   }
-  const upstream = await fetch(`${API_URL}/auth/login`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(parsed.data),
-    cache: "no-store",
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(parsed.data),
+      cache: "no-store",
+    });
+  } catch {
+    return Response.json(
+      { code: "unavailable", message: "The API cannot be reached" },
+      { status: 503 },
+    );
+  }
   const body: unknown = await upstream.json().catch(() => ({}));
   if (!upstream.ok) return Response.json(body, { status: upstream.status });
   const answer = Answer.parse(body);
