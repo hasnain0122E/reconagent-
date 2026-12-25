@@ -1,0 +1,56 @@
+name: Evals (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Optional max number of golden files to evaluate (0 = all 60)"
+        required: false
+        default: "0"
+      filter:
+        description: "Optional case ID substring filter (e.g. clean_, problem_, photo_)"
+        required: false
+        default: ""
+      upload_langsmith:
+        description: "Upload results to LangSmith dataset"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Run golden evals
+        env:
+          EVAL_DATABASE_URL: ${{ secrets.EVAL_DATABASE_URL }}
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          LANGSMITH_TRACING: ${{ inputs.upload_langsmith && 'true' || 'false' }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.limit }}" != "0" ] && [ -n "${{ inputs.limit }}" ]; then
+            ARGS="$ARGS --limit ${{ inputs.limit }}"
+          fi
+          if [ -n "${{ inputs.filter }}" ]; then
+            ARGS="$ARGS --filter ${{ inputs.filter }}"
+          fi
+          if [ "${{ inputs.upload_langsmith }}" = "true" ]; then
+            ARGS="$ARGS --upload-langsmith"
+          fi
+          uv run python ../evals/run_evals.py $ARGS
+      - name: Upload eval report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: |
+            evals/report.md
+            evals/report.json
