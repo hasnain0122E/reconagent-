@@ -1,0 +1,48 @@
+{
+  "id": "problem_20_low_quality_scan",
+  "file": "problem_20_low_quality_scan.pdf",
+  "category": "problem",
+  "problem_type": "low_quality_scan",
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Quantum IT Services",
+    "vendor_tax_id": "81-7696503",
+    "invoice_number": "INV-P020-SCAN",
+    "po_number": "PO-1017",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "4119.65",
+    "tax": "329.57",
+    "total": "4449.22",
+    "lines": [
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "30",
+        "unit_price": "32.65",
+        "line_total": "979.50"
+      },
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "40",
+        "unit_price": "20.48",
+        "line_total": "819.20"
+      },
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "50",
+        "unit_price": "6.39",
+        "line_total": "319.50"
+      },
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "15",
+        "unit_price": "133.43",
+        "line_total": "2001.45"
+      }
+    ]
+  }
+}

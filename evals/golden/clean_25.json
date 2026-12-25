@@ -1,0 +1,42 @@
+{
+  "id": "clean_25",
+  "file": "clean_25.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Coastal Beverage Supply",
+    "vendor_tax_id": "85-8501381",
+    "invoice_number": "INV-G025-1033",
+    "po_number": "PO-1033",
+    "invoice_date": "2026-12-10",
+    "due_date": "2026-12-31",
+    "currency": "USD",
+    "subtotal": "5790.70",
+    "tax": "463.26",
+    "total": "6253.96",
+    "lines": [
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "35",
+        "unit_price": "144.08",
+        "line_total": "5042.80"
+      },
+      {
+        "description": "CLN-FLR Floor cleaner 5L",
+        "qty": "35",
+        "unit_price": "13.86",
+        "line_total": "485.10"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "10",
+        "unit_price": "26.28",
+        "line_total": "262.80"
+      }
+    ]
+  }
+}

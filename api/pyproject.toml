@@ -52,6 +52,11 @@ dev = [
     "pytest-xdist>=3.9.0",
     "ruff>=0.17.8",
 ]
+evals = [
+    "jinja2>=3.1.6",
+    "pillow>=11.1.0",
+    "playwright>=1.50.0",
+]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]

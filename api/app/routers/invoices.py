@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload, undefer
 
-from app.auth.deps import CurrentUser, SessionDep, require_roles
+from app.auth.deps import AnyRole, SessionDep, require_roles
 from app.domain.decisions import STAFF
 from app.graphs import events, runtime
 from app.models import (
@@ -92,7 +92,7 @@ async def upload_invoices(
 
 
 @router.get("/{invoice_id}/file", response_class=Response)
-async def get_invoice_file(invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep) -> Response:
+async def get_invoice_file(invoice_id: uuid.UUID, _: AnyRole, session: SessionDep) -> Response:
     query = select(InvoiceFile).where(InvoiceFile.invoice_id == invoice_id)
     file = (await session.scalars(query.options(undefer(InvoiceFile.data)))).one_or_none()
     if file is None:
@@ -110,7 +110,7 @@ async def get_invoice_file(invoice_id: uuid.UUID, _: CurrentUser, session: Sessi
 
 @router.get("")
 async def list_invoices(
-    _: CurrentUser,
+    _: AnyRole,
     session: SessionDep,
     status_: Annotated[list[InvoiceStatus] | None, Query(alias="status")] = None,
     vendor_id: uuid.UUID | None = None,
@@ -159,7 +159,7 @@ async def _all[T](session: SessionDep, model: type[T], invoice_id: uuid.UUID, or
 
 @router.get("/{invoice_id}")
 async def get_invoice(
-    invoice_id: uuid.UUID, user: CurrentUser, session: SessionDep
+    invoice_id: uuid.UUID, user: AnyRole, session: SessionDep
 ) -> InvoiceDetail:
     invoice = await _invoice(session, invoice_id)
     vendor_name = None
@@ -244,7 +244,7 @@ async def edit_invoice_fields(
 async def decide(
     invoice_id: uuid.UUID,
     body: DecisionIn,
-    user: CurrentUser,
+    user: Uploader,
     session: SessionDep,
     background: BackgroundTasks,
 ) -> Accepted:
@@ -267,7 +267,7 @@ WORKING = (InvoiceStatus.RECEIVED, InvoiceStatus.EXTRACTED, InvoiceStatus.MATCHE
 
 @router.get("/{invoice_id}/events", response_class=StreamingResponse)
 async def invoice_events(
-    invoice_id: uuid.UUID, _: CurrentUser, session: SessionDep
+    invoice_id: uuid.UUID, _: AnyRole, session: SessionDep
 ) -> StreamingResponse:
     """Server-sent events: one per step. The stream ends when the invoice waits or finishes."""
     invoice_status = (await _invoice(session, invoice_id)).status

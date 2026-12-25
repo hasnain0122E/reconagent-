@@ -1,0 +1,32 @@
+{
+  "id": "problem_09_inactive_vendor",
+  "file": "problem_09_inactive_vendor.pdf",
+  "category": "problem",
+  "problem_type": "inactive_vendor",
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "ON_HOLD",
+  "expected_reason_codes": [
+    "VENDOR_BLOCKED"
+  ],
+  "expected_fields": {
+    "vendor_name": "Redwood Janitorial",
+    "vendor_tax_id": "17-4886275",
+    "invoice_number": "INV-P009-INACT",
+    "po_number": null,
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "300.00",
+    "tax": "24.00",
+    "total": "324.00",
+    "lines": [
+      {
+        "description": "Monthly Restroom Restock Kit",
+        "qty": "4",
+        "unit_price": "75.00",
+        "line_total": "300.00"
+      }
+    ]
+  }
+}

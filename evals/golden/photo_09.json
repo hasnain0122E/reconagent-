@@ -1,0 +1,38 @@
+{
+  "id": "photo_09",
+  "file": "photo_09.png",
+  "category": "photo",
+  "problem_type": "qty_over_receipt",
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "QTY_EXCEEDS_RECEIPT"
+  ],
+  "expected_fields": {
+    "vendor_name": "Northwind Paper Co",
+    "vendor_tax_id": "61-2929390",
+    "invoice_number": "INV-P002-QTY-PH09",
+    "po_number": "PO-1003",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "876.00",
+    "tax": "70.08",
+    "total": "946.08",
+    "lines": [
+      {
+        "description": "WRAP-ST Stretch wrap roll",
+        "qty": "45",
+        "unit_price": "9.02",
+        "line_total": "405.90"
+      },
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "15",
+        "unit_price": "31.34",
+        "line_total": "470.10"
+      }
+    ]
+  }
+}

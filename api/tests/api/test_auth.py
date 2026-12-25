@@ -78,3 +78,19 @@ async def test_role_comes_from_database_not_token(client):
     headers = {"Authorization": f"Bearer {forged_role}"}
     response = await client.put("/settings", json={"near_dup_days": 9}, headers=headers)
     assert response.status_code == 403
+
+
+async def test_login_rate_limit_after_five_failures(client):
+    email = "clerk@demo.local"
+    for _ in range(5):
+        res = await _login(client, email, "wrong-password")
+        assert res.status_code == 401
+
+    blocked = await _login(client, email, DEMO_PASSWORD)
+    assert blocked.status_code == 429
+    assert blocked.json()["code"] == "too_many_requests"
+    assert int(blocked.headers["retry-after"]) >= 1
+
+    # Another email can still sign in normally.
+    other = await _login(client, "manager@demo.local", DEMO_PASSWORD)
+    assert other.status_code == 200

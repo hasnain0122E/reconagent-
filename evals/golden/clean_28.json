@@ -1,0 +1,42 @@
+{
+  "id": "clean_28",
+  "file": "clean_28.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Oakridge Furniture",
+    "vendor_tax_id": "81-2759739",
+    "invoice_number": "INV-G028-1037",
+    "po_number": "PO-1037",
+    "invoice_date": "2026-12-07",
+    "due_date": "2027-01-21",
+    "currency": "USD",
+    "subtotal": "7403.70",
+    "tax": "592.30",
+    "total": "7996.00",
+    "lines": [
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "10",
+        "unit_price": "126.70",
+        "line_total": "1267.00"
+      },
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "30",
+        "unit_price": "199.59",
+        "line_total": "5987.70"
+      },
+      {
+        "description": "BOX-S Corrugated box small",
+        "qty": "50",
+        "unit_price": "2.98",
+        "line_total": "149.00"
+      }
+    ]
+  }
+}

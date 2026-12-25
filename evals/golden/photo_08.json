@@ -1,0 +1,33 @@
+{
+  "id": "photo_08",
+  "file": "photo_08.png",
+  "category": "photo",
+  "problem_type": "price_variance",
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "PRICE_VARIANCE",
+    "TOTAL_VARIANCE"
+  ],
+  "expected_fields": {
+    "vendor_name": "Metro Label Printing",
+    "vendor_tax_id": "99-7357613",
+    "invoice_number": "INV-P001-PV-PH08",
+    "po_number": "PO-1040",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "644.60",
+    "tax": "51.57",
+    "total": "696.17",
+    "lines": [
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "20",
+        "unit_price": "32.23",
+        "line_total": "644.60"
+      }
+    ]
+  }
+}

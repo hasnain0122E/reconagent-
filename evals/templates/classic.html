@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page { size: letter; margin: 18mm 16mm; }
+    body { font-family: Georgia, "Times New Roman", serif; color: #1a1a1a; font-size: 11px; line-height: 1.45; margin: 0; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1a1a1a; padding-bottom: 12px; margin-bottom: 16px; }
+    .vendor-name { font-size: 20px; font-weight: bold; margin: 0 0 4px 0; }
+    .doc-title { font-size: 22px; font-weight: bold; letter-spacing: 2px; text-align: right; margin: 0; }
+    .meta { width: 230px; border-collapse: collapse; margin-top: 8px; }
+    .meta td { padding: 3px 6px; border: 1px solid #bbb; font-size: 10.5px; }
+    .meta td.k { background: #f3f3f3; font-weight: bold; width: 48%; }
+    .bill-to { margin-bottom: 16px; padding: 8px 10px; border: 1px solid #ccc; background: #fafafa; }
+    table.items { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    table.items thead { display: table-header-group; }
+    table.items th { background: #222; color: #fff; padding: 7px 8px; text-align: left; font-size: 10.5px; }
+    table.items td { padding: 6px 8px; border-bottom: 1px solid #d8d8d8; }
+    table.items tr { page-break-inside: avoid; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .totals { width: 250px; margin-left: auto; border-collapse: collapse; }
+    .totals td { padding: 4px 8px; border-bottom: 1px solid #ddd; }
+    .totals tr.grand td { border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; font-weight: bold; font-size: 12.5px; }
+    .footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid #ccc; font-size: 10px; color: #444; }
+    .note { margin-top: 8px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <p class="vendor-name">{{ vendor_name }}</p>
+      {% if vendor_tax_id %}<div>Tax ID: {{ vendor_tax_id }}</div>{% endif %}
+      {% if vendor_email %}<div>{{ vendor_email }}</div>{% endif %}
+    </div>
+    <div>
+      <p class="doc-title">{{ doc_title | default("INVOICE") }}</p>
+      <table class="meta">
+        <tr><td class="k">Invoice No.</td><td>{{ invoice_number }}</td></tr>
+        <tr><td class="k">Invoice Date</td><td>{{ invoice_date_display }}</td></tr>
+        <tr><td class="k">Due Date</td><td>{{ due_date_display }}</td></tr>
+        {% if po_number %}<tr><td class="k">PO Number</td><td>{{ po_number }}</td></tr>{% endif %}
+        <tr><td class="k">Currency</td><td>{{ currency }}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="bill-to">
+    <strong>Bill To:</strong> BrightLine Distribution LLC &mdash; Accounts Payable, 420 Harbor Industrial Way, Portland, OR 97209
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="width: 6%">#</th>
+        <th style="width: 52%">Description</th>
+        <th class="num" style="width: 12%">Qty</th>
+        <th class="num" style="width: 15%">Unit Price</th>
+        <th class="num" style="width: 15%">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ line.description }}</td>
+        <td class="num">{{ line.qty }}</td>
+        <td class="num">{{ line.unit_price }}</td>
+        <td class="num">{{ line.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="num">{{ subtotal }}</td></tr>
+    <tr><td>{{ tax_label | default("Tax") }}</td><td class="num">{{ tax }}</td></tr>
+    <tr class="grand"><td>Total ({{ currency }})</td><td class="num">{{ total }}</td></tr>
+  </table>
+
+  <div class="footer">
+    <div>Remit via ACH / Wire to {{ vendor_name }}. Account ending {{ bank_account }}.</div>
+    {% if note %}<div class="note">{{ note }}</div>{% endif %}
+  </div>
+</body>
+</html>

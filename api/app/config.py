@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     database_url: str = ""
     database_url_direct: str = ""
     test_database_url: str = ""
+    eval_database_url: str = ""
     # Password for the SELECT-only role reconagent_ro (G-13), used by migration 0003.
     reports_db_password: str = ""
     # The report tools' connection as reconagent_ro. Empty: DATABASE_URL with that role instead.
@@ -42,7 +43,11 @@ class Settings(BaseSettings):
     mail_from: str = "Accounts Payable <ap@brightline.example>"
 
     @field_validator(
-        "database_url", "database_url_direct", "test_database_url", "reports_database_url"
+        "database_url",
+        "database_url_direct",
+        "test_database_url",
+        "eval_database_url",
+        "reports_database_url",
     )
     @classmethod
     def _use_psycopg_driver(cls, v: str) -> str:

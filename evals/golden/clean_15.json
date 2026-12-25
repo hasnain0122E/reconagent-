@@ -1,0 +1,48 @@
+{
+  "id": "clean_15",
+  "file": "clean_15.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Northwind Paper Co",
+    "vendor_tax_id": "61-2929390",
+    "invoice_number": "INV-G015-1021",
+    "po_number": "PO-1021",
+    "invoice_date": "2026-12-08",
+    "due_date": "2027-01-07",
+    "currency": "USD",
+    "subtotal": "9596.90",
+    "tax": "767.75",
+    "total": "10364.65",
+    "lines": [
+      {
+        "description": "SCN-BAR Barcode scanner",
+        "qty": "35",
+        "unit_price": "178.86",
+        "line_total": "6260.10"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "40",
+        "unit_price": "11.53",
+        "line_total": "461.20"
+      },
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "25",
+        "unit_price": "96.08",
+        "line_total": "2402.00"
+      },
+      {
+        "description": "PAL-EU Euro pallet",
+        "qty": "20",
+        "unit_price": "23.68",
+        "line_total": "473.60"
+      }
+    ]
+  }
+}

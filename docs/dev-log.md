@@ -94,3 +94,29 @@ they collided on the shared database session. Tool calls now run one at a time.
   pointed at the production branch; logins failed with 500 (`users` does not exist) until the dev
   URLs were back. The README now uses `cp -n`. The new `REPORTS_DB_PASSWORD` was set on the
   `reconagent_ro` role of `dev` with `ALTER ROLE`.
+
+## Spec 09: golden dataset, real-LLM evals, red-team & hardening (2026-12-25)
+
+- **Golden dataset (`evals/golden/`):** 50 PDFs (30 clean + 20 planted failure/edge cases across
+  3 Jinja2 HTML layouts rendered via Playwright) + 10 rotated/blurred/noisy phone-photo PNGs via
+  Pillow + 60 domain-verified golden JSONs.
+- **Stratified real-LLM eval run** (18 cases across `clean`, 11 `problem` modes including both
+  exact & near duplicates, and 2 degraded `photo` PNGs on Groq `qwen/qwen3.8-27b` + `gpt-oss-20b`):
+  - **Extraction field accuracy:** 98.3% (target ≥ 95%)
+  - **Touchless rate (clean):** 100.0% (target ≥ 70%)
+  - **Planted duplicates caught:** 100.0% (2/2 exact + near)
+  - **Bad invoices marked `MATCHED`:** 0
+  - **Status accuracy / reason-code F1:** 100.0% (18/18) / 100.0%
+  - **Grounding failures:** 0 / 14 AI explanations
+  - **Avg AI cost / latency:** $0.0053 per invoice (target < $0.05), avg 33.0s (dominated by Groq
+    1,000 OTPM pacing). Full 60-case suite can be resumed anytime with `--resume`.
+- **Red-team suite (`api/tests/redteam/`):** 10 adversarial tests (zero-width hidden injection,
+  white-on-white PDF injection, `</invoice_data>` tag breakout, "pay to new bank account", attacker
+  email embedded in invoice, 30-page PDF, encrypted PDF, corrupt PDF, 15 MB upload, SVG renamed to
+  `.png`) all passed — every case rejected (422) or routed to `NEEDS_MANUAL`/locked recipient.
+- **Hardening:** added in-memory login failure rate limiter (5 failures/min per email → 429),
+  structured JSON logging with `X-Request-ID` middleware, and explicit `require_roles(...)` on
+  every non-public route (37/39 routes; verified by `test_route_guards.py`).
+- **Closing test run:** 455 API tests passing (451 in parallel coverage run + 9/9
+  `test_migrations.py` re-verified after aligning `run_evals.py`'s `reconagent_ro` password with
+  `conftest.py`), **94% overall coverage**, **100% `app/domain` coverage**, `ruff` clean.

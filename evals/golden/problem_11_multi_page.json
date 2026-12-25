@@ -1,0 +1,132 @@
+{
+  "id": "problem_11_multi_page",
+  "file": "problem_11_multi_page.pdf",
+  "category": "problem",
+  "problem_type": "multi_page",
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Summit Cleaning Products",
+    "vendor_tax_id": "18-6348062",
+    "invoice_number": "INV-P011-MULTI",
+    "po_number": "PO-1007",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "2711.15",
+    "tax": "216.89",
+    "total": "2928.04",
+    "lines": [
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 1)",
+        "qty": "6",
+        "unit_price": "38.23",
+        "line_total": "229.38"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 2)",
+        "qty": "6",
+        "unit_price": "38.23",
+        "line_total": "229.38"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 3)",
+        "qty": "6",
+        "unit_price": "38.23",
+        "line_total": "229.38"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 4)",
+        "qty": "6",
+        "unit_price": "38.23",
+        "line_total": "229.38"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 5)",
+        "qty": "6",
+        "unit_price": "38.23",
+        "line_total": "229.38"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 6)",
+        "qty": "5",
+        "unit_price": "38.23",
+        "line_total": "191.15"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 7)",
+        "qty": "5",
+        "unit_price": "38.23",
+        "line_total": "191.15"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 8)",
+        "qty": "5",
+        "unit_price": "38.23",
+        "line_total": "191.15"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case (Batch 9)",
+        "qty": "5",
+        "unit_price": "38.23",
+        "line_total": "191.15"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 1)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 2)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 3)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 4)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 5)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 6)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 7)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 8)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      },
+      {
+        "description": "PAL-EU Euro pallet (Batch 9)",
+        "qty": "5",
+        "unit_price": "17.77",
+        "line_total": "88.85"
+      }
+    ]
+  }
+}

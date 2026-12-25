@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.auth.deps import CurrentUser, SessionDep, require_roles
+from app.auth.deps import AnyRole, SessionDep, require_roles
 from app.models import User, Vendor
 from app.models.enums import ActorType, Role, VendorStatus
 from app.services import audit
@@ -45,7 +45,7 @@ class VendorOut(BaseModel):
 
 
 @router.get("")
-async def list_vendors(_: CurrentUser, session: SessionDep) -> list[VendorOut]:
+async def list_vendors(_: AnyRole, session: SessionDep) -> list[VendorOut]:
     vendors = await session.scalars(select(Vendor).order_by(Vendor.name))
     return [VendorOut.model_validate(vendor) for vendor in vendors]
 

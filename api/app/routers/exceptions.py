@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from sqlalchemy import select
 
-from app.auth.deps import CurrentUser, SessionDep
+from app.auth.deps import AnyRole, SessionDep
 from app.graphs import runtime
 from app.models import Invoice, InvoiceException, Vendor
 from app.models.enums import InvoiceStatus
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/exceptions", tags=["exceptions"])
 
 @router.get("/queue")
 async def exception_queue(
-    user: CurrentUser,
+    user: AnyRole,
     session: SessionDep,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ) -> list[ExceptionQueueItem]:
@@ -55,7 +55,7 @@ async def exception_queue(
 
 @router.get("")
 async def list_exceptions(
-    _: CurrentUser,
+    _: AnyRole,
     session: SessionDep,
     resolved: bool = False,
     reason_code: str | None = None,

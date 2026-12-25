@@ -1,0 +1,36 @@
+{
+  "id": "problem_18_partial_delivery",
+  "file": "problem_18_partial_delivery.pdf",
+  "category": "problem",
+  "problem_type": "partial_delivery",
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Quantum IT Services",
+    "vendor_tax_id": "81-7696503",
+    "invoice_number": "INV-P018-PART",
+    "po_number": "PO-1036",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "1291.28",
+    "tax": "103.30",
+    "total": "1394.58",
+    "lines": [
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "38",
+        "unit_price": "15.88",
+        "line_total": "603.44"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "24",
+        "unit_price": "28.66",
+        "line_total": "687.84"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "problem_04_unordered_item",
+  "file": "problem_04_unordered_item.pdf",
+  "category": "problem",
+  "problem_type": "unordered_item",
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "UNORDERED_ITEM",
+    "TOTAL_VARIANCE"
+  ],
+  "expected_fields": {
+    "vendor_name": "Cedar Valley Foods",
+    "vendor_tax_id": "41-4615539",
+    "invoice_number": "INV-P004-UNORD",
+    "po_number": "PO-1004",
+    "invoice_date": "2026-12-10",
+    "due_date": "2026-12-24",
+    "currency": "USD",
+    "subtotal": "235.45",
+    "tax": "18.84",
+    "total": "254.29",
+    "lines": [
+      {
+        "description": "TAPE-48 Packing tape 48mm",
+        "qty": "45",
+        "unit_price": "2.01",
+        "line_total": "90.45"
+      },
+      {
+        "description": "EXP-999 Emergency Rush Freight Surcharge",
+        "qty": "1",
+        "unit_price": "145.00",
+        "line_total": "145.00"
+      }
+    ]
+  }
+}

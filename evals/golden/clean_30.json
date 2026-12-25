@@ -1,0 +1,48 @@
+{
+  "id": "clean_30",
+  "file": "clean_30.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Oakridge Furniture",
+    "vendor_tax_id": "81-2759739",
+    "invoice_number": "INV-G030-1039",
+    "po_number": "PO-1039",
+    "invoice_date": "2026-12-05",
+    "due_date": "2027-01-19",
+    "currency": "USD",
+    "subtotal": "10457.40",
+    "tax": "836.59",
+    "total": "11293.99",
+    "lines": [
+      {
+        "description": "TAPE-48 Packing tape 48mm",
+        "qty": "10",
+        "unit_price": "3.06",
+        "line_total": "30.60"
+      },
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "30",
+        "unit_price": "108.01",
+        "line_total": "3240.30"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "60",
+        "unit_price": "112.23",
+        "line_total": "6733.80"
+      },
+      {
+        "description": "WRAP-ST Stretch wrap roll",
+        "qty": "30",
+        "unit_price": "15.09",
+        "line_total": "452.70"
+      }
+    ]
+  }
+}

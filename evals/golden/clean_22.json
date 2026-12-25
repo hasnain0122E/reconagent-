@@ -1,0 +1,42 @@
+{
+  "id": "clean_22",
+  "file": "clean_22.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Silverline Logistics",
+    "vendor_tax_id": "79-4371405",
+    "invoice_number": "INV-G022-1030",
+    "po_number": "PO-1030",
+    "invoice_date": "2026-12-01",
+    "due_date": "2026-12-31",
+    "currency": "USD",
+    "subtotal": "3765.80",
+    "tax": "301.26",
+    "total": "4067.06",
+    "lines": [
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "35",
+        "unit_price": "14.14",
+        "line_total": "494.90"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "15",
+        "unit_price": "195.78",
+        "line_total": "2936.70"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "30",
+        "unit_price": "11.14",
+        "line_total": "334.20"
+      }
+    ]
+  }
+}

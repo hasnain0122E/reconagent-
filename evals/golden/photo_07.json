@@ -1,0 +1,54 @@
+{
+  "id": "photo_07",
+  "file": "photo_07.png",
+  "category": "photo",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Summit Cleaning Products",
+    "vendor_tax_id": "18-6348062",
+    "invoice_number": "INV-G019-1026-PH07",
+    "po_number": "PO-1026",
+    "invoice_date": "2026-12-04",
+    "due_date": "2027-01-03",
+    "currency": "USD",
+    "subtotal": "20330.35",
+    "tax": "1626.43",
+    "total": "21956.78",
+    "lines": [
+      {
+        "description": "SCN-BAR Barcode scanner",
+        "qty": "25",
+        "unit_price": "234.05",
+        "line_total": "5851.25"
+      },
+      {
+        "description": "WRAP-ST Stretch wrap roll",
+        "qty": "25",
+        "unit_price": "19.95",
+        "line_total": "498.75"
+      },
+      {
+        "description": "CLN-FLR Floor cleaner 5L",
+        "qty": "60",
+        "unit_price": "15.96",
+        "line_total": "957.60"
+      },
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "25",
+        "unit_price": "14.55",
+        "line_total": "363.75"
+      },
+      {
+        "description": "DSK-160 Standing desk 160cm",
+        "qty": "25",
+        "unit_price": "506.36",
+        "line_total": "12659.00"
+      }
+    ]
+  }
+}

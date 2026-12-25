@@ -1,0 +1,48 @@
+{
+  "id": "clean_16",
+  "file": "clean_16.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Summit Cleaning Products",
+    "vendor_tax_id": "18-6348062",
+    "invoice_number": "INV-G016-1023",
+    "po_number": "PO-1023",
+    "invoice_date": "2026-12-07",
+    "due_date": "2027-01-06",
+    "currency": "USD",
+    "subtotal": "17725.75",
+    "tax": "1418.06",
+    "total": "19143.81",
+    "lines": [
+      {
+        "description": "CLN-FLR Floor cleaner 5L",
+        "qty": "45",
+        "unit_price": "13.23",
+        "line_total": "595.35"
+      },
+      {
+        "description": "TAPE-48 Packing tape 48mm",
+        "qty": "55",
+        "unit_price": "4.58",
+        "line_total": "251.90"
+      },
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "15",
+        "unit_price": "15.81",
+        "line_total": "237.15"
+      },
+      {
+        "description": "DSK-160 Standing desk 160cm",
+        "qty": "55",
+        "unit_price": "302.57",
+        "line_total": "16641.35"
+      }
+    ]
+  }
+}
