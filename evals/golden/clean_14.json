@@ -1,0 +1,48 @@
+{
+  "id": "clean_14",
+  "file": "clean_14.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Harbor Freight Partners",
+    "vendor_tax_id": "97-1058488",
+    "invoice_number": "INV-G014-1019",
+    "po_number": "PO-1019",
+    "invoice_date": "2026-12-09",
+    "due_date": "2027-01-23",
+    "currency": "USD",
+    "subtotal": "4907.65",
+    "tax": "392.61",
+    "total": "5300.26",
+    "lines": [
+      {
+        "description": "BOX-S Corrugated box small",
+        "qty": "25",
+        "unit_price": "1.65",
+        "line_total": "41.25"
+      },
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "55",
+        "unit_price": "14.72",
+        "line_total": "809.60"
+      },
+      {
+        "description": "WRAP-ST Stretch wrap roll",
+        "qty": "20",
+        "unit_price": "16.87",
+        "line_total": "337.40"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "30",
+        "unit_price": "123.98",
+        "line_total": "3719.40"
+      }
+    ]
+  }
+}

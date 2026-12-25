@@ -1,0 +1,42 @@
+{
+  "id": "photo_04",
+  "file": "photo_04.png",
+  "category": "photo",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Oakridge Furniture",
+    "vendor_tax_id": "81-2759739",
+    "invoice_number": "INV-G010-1015-PH04",
+    "po_number": "PO-1015",
+    "invoice_date": "2026-12-01",
+    "due_date": "2027-01-15",
+    "currency": "USD",
+    "subtotal": "1740.40",
+    "tax": "139.23",
+    "total": "1879.63",
+    "lines": [
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "55",
+        "unit_price": "21.12",
+        "line_total": "1161.60"
+      },
+      {
+        "description": "WRAP-ST Stretch wrap roll",
+        "qty": "10",
+        "unit_price": "10.69",
+        "line_total": "106.90"
+      },
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "30",
+        "unit_price": "15.73",
+        "line_total": "471.90"
+      }
+    ]
+  }
+}

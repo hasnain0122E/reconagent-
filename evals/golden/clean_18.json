@@ -1,0 +1,42 @@
+{
+  "id": "clean_18",
+  "file": "clean_18.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Oakridge Furniture",
+    "vendor_tax_id": "81-2759739",
+    "invoice_number": "INV-G018-1025",
+    "po_number": "PO-1025",
+    "invoice_date": "2026-12-05",
+    "due_date": "2027-01-19",
+    "currency": "USD",
+    "subtotal": "15287.80",
+    "tax": "1223.02",
+    "total": "16510.82",
+    "lines": [
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "45",
+        "unit_price": "310.98",
+        "line_total": "13994.10"
+      },
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "60",
+        "unit_price": "10.21",
+        "line_total": "612.60"
+      },
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "35",
+        "unit_price": "19.46",
+        "line_total": "681.10"
+      }
+    ]
+  }
+}

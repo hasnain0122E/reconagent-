@@ -1,0 +1,60 @@
+{
+  "id": "clean_17",
+  "file": "clean_17.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Evergreen Pallets",
+    "vendor_tax_id": "85-2342929",
+    "invoice_number": "INV-G017-1024",
+    "po_number": "PO-1024",
+    "invoice_date": "2026-12-06",
+    "due_date": "2026-12-21",
+    "currency": "USD",
+    "subtotal": "19864.00",
+    "tax": "1589.12",
+    "total": "21453.12",
+    "lines": [
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "45",
+        "unit_price": "171.74",
+        "line_total": "7728.30"
+      },
+      {
+        "description": "WRAP-ST Stretch wrap roll",
+        "qty": "25",
+        "unit_price": "17.06",
+        "line_total": "426.50"
+      },
+      {
+        "description": "BOX-S Corrugated box small",
+        "qty": "55",
+        "unit_price": "1.10",
+        "line_total": "60.50"
+      },
+      {
+        "description": "DSK-160 Standing desk 160cm",
+        "qty": "15",
+        "unit_price": "438.22",
+        "line_total": "6573.30"
+      },
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "40",
+        "unit_price": "103.23",
+        "line_total": "4129.20"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "60",
+        "unit_price": "15.77",
+        "line_total": "946.20"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "clean_13",
+  "file": "clean_13.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Evergreen Pallets",
+    "vendor_tax_id": "85-2342929",
+    "invoice_number": "INV-G013-1018",
+    "po_number": "PO-1018",
+    "invoice_date": "2026-12-10",
+    "due_date": "2026-12-25",
+    "currency": "USD",
+    "subtotal": "10752.95",
+    "tax": "860.24",
+    "total": "11613.19",
+    "lines": [
+      {
+        "description": "DSK-160 Standing desk 160cm",
+        "qty": "25",
+        "unit_price": "304.22",
+        "line_total": "7605.50"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "15",
+        "unit_price": "160.24",
+        "line_total": "2403.60"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "45",
+        "unit_price": "16.53",
+        "line_total": "743.85"
+      }
+    ]
+  }
+}

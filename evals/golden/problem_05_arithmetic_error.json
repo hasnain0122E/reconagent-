@@ -1,0 +1,51 @@
+{
+  "id": "problem_05_arithmetic_error",
+  "file": "problem_05_arithmetic_error.pdf",
+  "category": "problem",
+  "problem_type": "arithmetic_error",
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "ARITHMETIC_MISMATCH",
+    "TOTAL_VARIANCE"
+  ],
+  "expected_fields": {
+    "vendor_name": "Apex Office Supplies",
+    "vendor_tax_id": "70-6220761",
+    "invoice_number": "INV-P005-ARITH",
+    "po_number": "PO-1005",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "18973.20",
+    "tax": "1517.86",
+    "total": "20541.06",
+    "lines": [
+      {
+        "description": "SCN-BAR Barcode scanner",
+        "qty": "30",
+        "unit_price": "239.98",
+        "line_total": "7199.40"
+      },
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "30",
+        "unit_price": "371.82",
+        "line_total": "11154.60"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "40",
+        "unit_price": "10.14",
+        "line_total": "405.60"
+      },
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "30",
+        "unit_price": "7.12",
+        "line_total": "213.60"
+      }
+    ]
+  }
+}

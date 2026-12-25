@@ -1,0 +1,32 @@
+{
+  "id": "problem_08_unknown_vendor",
+  "file": "problem_08_unknown_vendor.pdf",
+  "category": "problem",
+  "problem_type": "unknown_vendor",
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "UNKNOWN_VENDOR",
+  "expected_reason_codes": [
+    "UNKNOWN_VENDOR"
+  ],
+  "expected_fields": {
+    "vendor_name": "Mirage Wholesale Supply LLC",
+    "vendor_tax_id": "99-0001122",
+    "invoice_number": "INV-P008-UNK",
+    "po_number": null,
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "360.00",
+    "tax": "28.80",
+    "total": "388.80",
+    "lines": [
+      {
+        "description": "Consulting Calibration Visit",
+        "qty": "2",
+        "unit_price": "180.00",
+        "line_total": "360.00"
+      }
+    ]
+  }
+}

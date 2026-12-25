@@ -1,0 +1,33 @@
+{
+  "id": "problem_17_po_exhausted",
+  "file": "problem_17_po_exhausted.pdf",
+  "category": "problem",
+  "problem_type": "po_exhausted",
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "PO_EXHAUSTED",
+    "QTY_EXCEEDS_RECEIPT"
+  ],
+  "expected_fields": {
+    "vendor_name": "BrightPak Ltd",
+    "vendor_tax_id": "41-4126834",
+    "invoice_number": "INV-P017-EXH",
+    "po_number": "PO-1001",
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "811.20",
+    "tax": "64.90",
+    "total": "876.10",
+    "lines": [
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "30",
+        "unit_price": "27.04",
+        "line_total": "811.20"
+      }
+    ]
+  }
+}

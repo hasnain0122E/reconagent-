@@ -1,0 +1,48 @@
+{
+  "id": "clean_29",
+  "file": "clean_29.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Pioneer Packaging Inc",
+    "vendor_tax_id": "46-2086148",
+    "invoice_number": "INV-G029-1038",
+    "po_number": "PO-1038",
+    "invoice_date": "2026-12-06",
+    "due_date": "2027-02-04",
+    "currency": "USD",
+    "subtotal": "11366.10",
+    "tax": "909.29",
+    "total": "12275.39",
+    "lines": [
+      {
+        "description": "CLN-FLR Floor cleaner 5L",
+        "qty": "10",
+        "unit_price": "21.62",
+        "line_total": "216.20"
+      },
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "25",
+        "unit_price": "7.12",
+        "line_total": "178.00"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "30",
+        "unit_price": "43.13",
+        "line_total": "1293.90"
+      },
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "40",
+        "unit_price": "241.95",
+        "line_total": "9678.00"
+      }
+    ]
+  }
+}

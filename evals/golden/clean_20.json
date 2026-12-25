@@ -1,0 +1,30 @@
+{
+  "id": "clean_20",
+  "file": "clean_20.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Oakridge Furniture",
+    "vendor_tax_id": "81-2759739",
+    "invoice_number": "INV-G020-1027",
+    "po_number": "PO-1027",
+    "invoice_date": "2026-12-03",
+    "due_date": "2027-01-17",
+    "currency": "USD",
+    "subtotal": "399.20",
+    "tax": "31.94",
+    "total": "431.14",
+    "lines": [
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "40",
+        "unit_price": "9.98",
+        "line_total": "399.20"
+      }
+    ]
+  }
+}

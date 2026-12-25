@@ -1,0 +1,30 @@
+{
+  "id": "clean_27",
+  "file": "clean_27.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Bright Pak Limited",
+    "vendor_tax_id": "54-8131175",
+    "invoice_number": "INV-G027-1035",
+    "po_number": "PO-1035",
+    "invoice_date": "2026-12-08",
+    "due_date": "2027-01-07",
+    "currency": "USD",
+    "subtotal": "3859.20",
+    "tax": "308.74",
+    "total": "4167.94",
+    "lines": [
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "40",
+        "unit_price": "96.48",
+        "line_total": "3859.20"
+      }
+    ]
+  }
+}

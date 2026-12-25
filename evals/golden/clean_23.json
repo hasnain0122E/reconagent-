@@ -1,0 +1,60 @@
+{
+  "id": "clean_23",
+  "file": "clean_23.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Summit Cleaning Products",
+    "vendor_tax_id": "18-6348062",
+    "invoice_number": "INV-G023-1031",
+    "po_number": "PO-1031",
+    "invoice_date": "2026-11-30",
+    "due_date": "2026-12-30",
+    "currency": "USD",
+    "subtotal": "45245.80",
+    "tax": "3619.66",
+    "total": "48865.46",
+    "lines": [
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "60",
+        "unit_price": "15.64",
+        "line_total": "938.40"
+      },
+      {
+        "description": "DSK-160 Standing desk 160cm",
+        "qty": "60",
+        "unit_price": "498.48",
+        "line_total": "29908.80"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "45",
+        "unit_price": "244.56",
+        "line_total": "11005.20"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "30",
+        "unit_price": "14.59",
+        "line_total": "437.70"
+      },
+      {
+        "description": "TAPE-48 Packing tape 48mm",
+        "qty": "10",
+        "unit_price": "4.63",
+        "line_total": "46.30"
+      },
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "15",
+        "unit_price": "193.96",
+        "line_total": "2909.40"
+      }
+    ]
+  }
+}

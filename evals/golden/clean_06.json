@@ -1,0 +1,54 @@
+{
+  "id": "clean_06",
+  "file": "clean_06.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Granite Tools and Hardware",
+    "vendor_tax_id": "89-3926079",
+    "invoice_number": "INV-G006-1010",
+    "po_number": "PO-1010",
+    "invoice_date": "2026-12-05",
+    "due_date": "2027-01-04",
+    "currency": "USD",
+    "subtotal": "13858.20",
+    "tax": "1108.66",
+    "total": "14966.86",
+    "lines": [
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "25",
+        "unit_price": "16.31",
+        "line_total": "407.75"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "25",
+        "unit_price": "123.40",
+        "line_total": "3085.00"
+      },
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "35",
+        "unit_price": "11.97",
+        "line_total": "418.95"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "15",
+        "unit_price": "34.70",
+        "line_total": "520.50"
+      },
+      {
+        "description": "DSK-160 Standing desk 160cm",
+        "qty": "30",
+        "unit_price": "314.20",
+        "line_total": "9426.00"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "clean_02",
+  "file": "clean_02.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Cedar Valley Foods",
+    "vendor_tax_id": "41-4615539",
+    "invoice_number": "INV-G002-1004",
+    "po_number": "PO-1004",
+    "invoice_date": "2026-12-09",
+    "due_date": "2026-12-23",
+    "currency": "USD",
+    "subtotal": "90.45",
+    "tax": "7.24",
+    "total": "97.69",
+    "lines": [
+      {
+        "description": "TAPE-48 Packing tape 48mm",
+        "qty": "45",
+        "unit_price": "2.01",
+        "line_total": "90.45"
+      }
+    ]
+  }
+}

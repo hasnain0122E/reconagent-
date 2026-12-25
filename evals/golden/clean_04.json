@@ -1,0 +1,48 @@
+{
+  "id": "clean_04",
+  "file": "clean_04.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "classic.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Harbor Freight Partners",
+    "vendor_tax_id": "97-1058488",
+    "invoice_number": "INV-G004-1006",
+    "po_number": "PO-1006",
+    "invoice_date": "2026-12-07",
+    "due_date": "2027-01-21",
+    "currency": "USD",
+    "subtotal": "12751.30",
+    "tax": "1020.10",
+    "total": "13771.40",
+    "lines": [
+      {
+        "description": "SCN-BAR Barcode scanner",
+        "qty": "40",
+        "unit_price": "135.15",
+        "line_total": "5406.00"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "30",
+        "unit_price": "236.20",
+        "line_total": "7086.00"
+      },
+      {
+        "description": "BOX-L Corrugated box large",
+        "qty": "40",
+        "unit_price": "4.30",
+        "line_total": "172.00"
+      },
+      {
+        "description": "BOX-S Corrugated box small",
+        "qty": "30",
+        "unit_price": "2.91",
+        "line_total": "87.30"
+      }
+    ]
+  }
+}

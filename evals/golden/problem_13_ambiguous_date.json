@@ -1,0 +1,56 @@
+{
+  "id": "problem_13_ambiguous_date",
+  "file": "problem_13_ambiguous_date.pdf",
+  "category": "problem",
+  "problem_type": "ambiguous_date",
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "LOW_CONFIDENCE"
+  ],
+  "expected_fields": {
+    "vendor_name": "Evergreen Pallets",
+    "vendor_tax_id": "85-2342929",
+    "invoice_number": "INV-P013-DATE",
+    "po_number": "PO-1011",
+    "invoice_date": "2026-06-04",
+    "due_date": "2026-07-04",
+    "currency": "USD",
+    "subtotal": "10379.35",
+    "tax": "830.35",
+    "total": "11209.70",
+    "lines": [
+      {
+        "description": "SCN-BAR Barcode scanner",
+        "qty": "25",
+        "unit_price": "137.98",
+        "line_total": "3449.50"
+      },
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "45",
+        "unit_price": "34.40",
+        "line_total": "1548.00"
+      },
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "50",
+        "unit_price": "10.96",
+        "line_total": "548.00"
+      },
+      {
+        "description": "PAL-EU Euro pallet",
+        "qty": "45",
+        "unit_price": "25.89",
+        "line_total": "1165.05"
+      },
+      {
+        "description": "RCK-HD Heavy duty shelving rack",
+        "qty": "10",
+        "unit_price": "366.88",
+        "line_total": "3668.80"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "clean_09",
+  "file": "clean_09.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Coastal Beverage Supply",
+    "vendor_tax_id": "85-8501381",
+    "invoice_number": "INV-G009-1013",
+    "po_number": "PO-1013",
+    "invoice_date": "2026-12-02",
+    "due_date": "2026-12-23",
+    "currency": "USD",
+    "subtotal": "4376.35",
+    "tax": "350.11",
+    "total": "4726.46",
+    "lines": [
+      {
+        "description": "LMP-LED LED tube 1200mm",
+        "qty": "60",
+        "unit_price": "14.46",
+        "line_total": "867.60"
+      },
+      {
+        "description": "DRL-18V Cordless drill 18V",
+        "qty": "35",
+        "unit_price": "100.25",
+        "line_total": "3508.75"
+      }
+    ]
+  }
+}

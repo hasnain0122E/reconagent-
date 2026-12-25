@@ -1,0 +1,54 @@
+{
+  "id": "clean_08",
+  "file": "clean_08.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "modern.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Metro Label Printing",
+    "vendor_tax_id": "99-7357613",
+    "invoice_number": "INV-G008-1012",
+    "po_number": "PO-1012",
+    "invoice_date": "2026-12-03",
+    "due_date": "2027-01-02",
+    "currency": "USD",
+    "subtotal": "11136.35",
+    "tax": "890.91",
+    "total": "12027.26",
+    "lines": [
+      {
+        "description": "BOX-L Corrugated box large",
+        "qty": "15",
+        "unit_price": "3.70",
+        "line_total": "55.50"
+      },
+      {
+        "description": "SCN-BAR Barcode scanner",
+        "qty": "10",
+        "unit_price": "146.12",
+        "line_total": "1461.20"
+      },
+      {
+        "description": "HLM-STD Safety helmet",
+        "qty": "30",
+        "unit_price": "33.25",
+        "line_total": "997.50"
+      },
+      {
+        "description": "CHR-OFF Office chair",
+        "qty": "45",
+        "unit_price": "184.89",
+        "line_total": "8320.05"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "30",
+        "unit_price": "10.07",
+        "line_total": "302.10"
+      }
+    ]
+  }
+}

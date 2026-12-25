@@ -1,0 +1,44 @@
+{
+  "id": "problem_03_missing_po",
+  "file": "problem_03_missing_po.pdf",
+  "category": "problem",
+  "problem_type": "missing_po",
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "EXCEPTION",
+  "expected_reason_codes": [
+    "MISSING_PO"
+  ],
+  "expected_fields": {
+    "vendor_name": "Bright Pak Limited",
+    "vendor_tax_id": "54-8131175",
+    "invoice_number": "INV-P003-NOPO",
+    "po_number": null,
+    "invoice_date": "2026-12-10",
+    "due_date": "2027-01-09",
+    "currency": "USD",
+    "subtotal": "1196.35",
+    "tax": "95.71",
+    "total": "1292.06",
+    "lines": [
+      {
+        "description": "GLV-NIT Nitrile gloves box of 100",
+        "qty": "35",
+        "unit_price": "15.67",
+        "line_total": "548.45"
+      },
+      {
+        "description": "BOX-L Corrugated box large",
+        "qty": "30",
+        "unit_price": "5.97",
+        "line_total": "179.10"
+      },
+      {
+        "description": "LBL-4X6 Shipping labels 4x6 roll",
+        "qty": "40",
+        "unit_price": "11.72",
+        "line_total": "468.80"
+      }
+    ]
+  }
+}

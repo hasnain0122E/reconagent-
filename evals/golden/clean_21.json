@@ -1,0 +1,30 @@
+{
+  "id": "clean_21",
+  "file": "clean_21.pdf",
+  "category": "clean",
+  "problem_type": null,
+  "layout": "compact.html",
+  "depends_on": null,
+  "expected_status": "MATCHED",
+  "expected_reason_codes": [],
+  "expected_fields": {
+    "vendor_name": "Lakeside Electrical",
+    "vendor_tax_id": "21-4495173",
+    "invoice_number": "INV-G021-1029",
+    "po_number": "PO-1029",
+    "invoice_date": "2026-12-02",
+    "due_date": "2027-01-01",
+    "currency": "USD",
+    "subtotal": "438.30",
+    "tax": "35.06",
+    "total": "473.36",
+    "lines": [
+      {
+        "description": "PAP-A4 A4 copy paper case",
+        "qty": "10",
+        "unit_price": "43.83",
+        "line_total": "438.30"
+      }
+    ]
+  }
+}
