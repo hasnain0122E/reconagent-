@@ -5,8 +5,17 @@ import { LoginForm } from "./login-form";
 
 function safeNext(value: string | string[] | undefined): string {
   const next = Array.isArray(value) ? value[0] : value;
-  // Only a path on this site, never another site (open redirect).
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  // Only a relative path on this site, never another host (including /\evil.com bypasses).
+  if (
+    !next ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.startsWith("/\\") ||
+    /[\x00-\x20\\]/.test(next)
+  ) {
+    return "/";
+  }
+  return next;
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {

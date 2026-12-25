@@ -19,7 +19,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
 from app.models import (
-    AgentRun,
     Approval,
     BankStatement,
     BankTransaction,
@@ -37,6 +36,8 @@ from scripts.seed import seed
 from scripts.seed_demo_invoices import create_demo_invoices
 
 # Ordered child -> parent so foreign keys clear cleanly.
+# `AgentRun` is kept (with invoice_id nulled via ON DELETE SET NULL or kept intact) so monthly AI
+# spend tracking (G-15) is never bypassed by a demo reset.
 OPERATIONAL_TABLES = (
     BankTransaction,
     BankStatement,
@@ -46,20 +47,21 @@ OPERATIONAL_TABLES = (
     MatchResultRow,
     InvoiceLine,
     InvoiceFile,
-    AgentRun,
     Invoice,
 )
+CHECKPOINT_SCHEMA = "langgraph"
 CHECKPOINT_TABLES = ("checkpoint_writes", "checkpoint_blobs", "checkpoints")
 
 
 async def _clear_checkpoints(session: AsyncSession) -> None:
-    """Clear LangGraph checkpoint rows if PostgresSaver has initialized its tables."""
+    """Clear LangGraph checkpoint rows in the `langgraph` schema if initialized."""
     for name in CHECKPOINT_TABLES:
+        qualified = f"{CHECKPOINT_SCHEMA}.{name}"
         exists = await session.scalar(
-            text("SELECT to_regclass(:table_name)"), {"table_name": f"public.{name}"}
+            text("SELECT to_regclass(:table_name)"), {"table_name": qualified}
         )
         if exists:
-            await session.execute(text(f"DELETE FROM {name}"))
+            await session.execute(text(f"DELETE FROM {qualified}"))
 
 
 async def reset_demo(session: AsyncSession, *, with_bank_invoices: bool = True) -> dict[str, int]:

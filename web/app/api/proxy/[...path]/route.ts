@@ -3,8 +3,17 @@ import { type NextRequest, NextResponse } from "next/server";
 import { API_URL, TOKEN_COOKIE } from "@/lib/config";
 import { upstreamFetch } from "@/lib/upstream";
 
+export const maxDuration = 60;
+
 const REQUEST_HEADERS = ["content-type", "accept", "last-event-id"];
-const RESPONSE_HEADERS = ["content-type", "content-disposition", "cache-control"];
+const RESPONSE_HEADERS = [
+  "content-type",
+  "content-disposition",
+  "cache-control",
+  "x-content-type-options",
+  "x-accel-buffering",
+  "x-request-id",
+];
 
 /**
  * Passes browser calls to the API with the token from the httpOnly cookie, so the token never
@@ -12,6 +21,9 @@ const RESPONSE_HEADERS = ["content-type", "content-disposition", "cache-control"
  */
 async function forward(request: NextRequest, ctx: RouteContext<"/api/proxy/[...path]">) {
   const { path } = await ctx.params;
+  if (path.some((seg) => seg === "." || seg === ".." || seg.includes("/") || seg.includes("\\"))) {
+    return NextResponse.json({ code: "bad_request", message: "Invalid path" }, { status: 400 });
+  }
   const url = new URL(`${API_URL}/${path.map(encodeURIComponent).join("/")}`);
   url.search = request.nextUrl.search;
 
