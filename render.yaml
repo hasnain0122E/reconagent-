@@ -1,0 +1,54 @@
+# Render Blueprint for ReconAgent API (Spec 10)
+# Connect this GitHub repo in Render -> New -> Blueprint (or Web Service with rootDir: api).
+# Fill every `sync: false` secret in the Render dashboard; never commit real keys.
+
+services:
+  - type: web
+    name: reconagent-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install uv && uv sync --frozen
+    startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.9"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_DIRECT
+        sync: false
+      - key: REPORTS_DB_PASSWORD
+        sync: false
+      - key: REPORTS_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRE_MINUTES
+        value: "480"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL_MAIN
+        value: qwen/qwen3.8-27b
+      - key: LLM_MODEL_SMALL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: MONTHLY_AI_BUDGET_USD
+        value: "5"
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "false"
+      - key: SMTP_HOST
+        value: sandbox.smtp.mailtrap.io
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        value: "Accounts Payable <ap@brightline.example>"
