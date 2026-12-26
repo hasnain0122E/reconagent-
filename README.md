@@ -7,8 +7,8 @@ AI reads PDFs/scans, explains exceptions, drafts dispute emails, and answers ana
 
 ## Live Demo
 
-- **Web App (Vercel):** _Add live Vercel URL after deploying `web/`_
-- **API Health (Render):** _Add live Render `/health` URL after deploying `api/`_
+- **Web App (Vercel):** [https://reconagent-lovat.vercel.app](https://reconagent-lovat.vercel.app)
+- **API Health (Render):** [https://reconagent-jp1h.onrender.com/health](https://reconagent-jp1h.onrender.com/health)
 
 > Demo data only — sandbox Mailtrap SMTP is used and no real money is moved. On Render's free plan the first request after inactivity takes ~30–60s to wake.
 

@@ -120,3 +120,23 @@ they collided on the shared database session. Tool calls now run one at a time.
 - **Closing test run:** 455 API tests passing (451 in parallel coverage run + 9/9
   `test_migrations.py` re-verified after aligning `run_evals.py`'s `reconagent_ro` password with
   `conftest.py`), **94% overall coverage**, **100% `app/domain` coverage**, `ruff` clean.
+
+## Spec 10: production deployment on Render + Vercel + Neon (2026-12-26)
+
+- **Neon `production` branch:** migrated (`0001`→`0005`, creating append-only `audit_log` +
+  `reconagent_ro`) and seeded (`4` users, `20` vendors, `50` POs, `42` GRNs, `8` demo bank
+  invoices).
+- **Pre-deployment 4-angle workflow audit:** caught and fixed 7 items before launch —
+  `scripts/reset_demo.py` now clears `langgraph.*` checkpoints and preserves `agent_runs` spend
+  history (G-15); fixed `VendorStatus` options (`inactive`/`on_hold`) in `/admin/vendors`; added
+  `maxDuration = 60`, `X-Content-Type-Options`/`X-Accel-Buffering`/`X-Request-ID` forwarding, and
+  dot-segment rejection to `/api/proxy/[...path]`; added clean `503` handling on `/api/login` and
+  backslash open-redirect protection on `/login`; pinned Node `24.x` and `--no-dev` / `--proxy-headers`
+  in `render.yaml`.
+- **Live deployment verified:**
+  - Render API: `https://reconagent-jp1h.onrender.com/health` → `{"status":"ok","db":true}` with
+    exact Vercel CORS and `monthly_ai_budget_usd=$5`.
+  - Vercel Web: `https://reconagent-lovat.vercel.app` — all 4 demo accounts authenticated via
+    first-party `httpOnly` cookie, `reconagent_ro` dashboard + grounded Insights AI chat verified,
+    and full clerk upload (`INV-PROD-B75BE6`) → Groq extraction → `PENDING_APPROVAL` → approver
+    approval → `APPROVED_FOR_PAYMENT` (6 audit entries) passed end-to-end.

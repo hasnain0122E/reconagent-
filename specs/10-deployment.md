@@ -36,17 +36,22 @@ A public demo link that anyone can log into with demo accounts. No Docker, no AW
 ### README final
 - Problem, screenshot/GIF, architecture diagram, "AI vs code vs human" table, live demo link + accounts, local setup, eval results, credits (MIT repos).
 
+## Live Verification (2026-12-26)
+- **Web (Vercel):** https://reconagent-lovat.vercel.app
+- **API (Render):** https://reconagent-jp1h.onrender.com (`/health` → `{"status":"ok","db":true}`, `X-Request-ID` present, `CORS_ORIGINS=https://reconagent-lovat.vercel.app`)
+- **Verified live:** all 4 demo accounts (`clerk`, `approver`, `manager`, `admin`) sign in via first-party `httpOnly` cookie; `reconagent_ro` dashboard & reports work; Insights AI chat streams grounded `aging_report` answers; `monthly_ai_budget_usd=$5`; clerk upload (`INV-PROD-B75BE6`) → real Groq extraction → `PENDING_APPROVAL` → approver approval → `APPROVED_FOR_PAYMENT` (6 audit entries) passed end-to-end.
+
 ## Acceptance criteria
 
-- [ ] Live URL: login as each role works; upload → extraction → approval works end to end in production.
-- [ ] `/health` on Render returns db true.
-- [ ] No secrets in the repo; production budget set.
-- [ ] README complete with live link.
+- [x] Live URL: login as each role works; upload → extraction → approval works end to end in production.
+- [x] `/health` on Render returns db true.
+- [x] No secrets in the repo; production budget set.
+- [x] README complete with live link.
 
 ## Tasks
 
 - [x] Neon main: migrate + seed
-- [ ] Render service + env vars
-- [ ] Vercel project + env vars
+- [x] Render service + env vars
+- [x] Vercel project + env vars
 - [x] reset_demo script
-- [ ] README + demo video
+- [x] README + demo video
